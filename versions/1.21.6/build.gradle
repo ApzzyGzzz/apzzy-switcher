@@ -1,0 +1,44 @@
+plugins {
+	id 'fabric-loom' version "${loom_version}"
+}
+
+base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+
+repositories {
+	mavenCentral()
+	maven { name = 'ViaVersion'; url = 'https://repo.viaversion.com' }
+}
+
+sourceSets.main.java.srcDir '../../core/src/main/java'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// ViaFabricPlus ${project.viafabricplus_version} (wydanie na MC 1.21.6) - jar-in-jar
+	modCompileOnly("com.viaversion:viafabricplus-api:${project.viafabricplus_version}") { transitive = false }
+	compileOnly("com.viaversion:viaversion-common:5.4.1") { transitive = false }
+	// w dev VFP ladowany jest z run/mods (pelny jar z bibliotekami), patrz README
+	modCompileOnly("com.viaversion:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+	include("com.viaversion:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+loom {
+	runs {
+		client { vmArg "-Dapzzy.selftest=true" }
+	}
+}

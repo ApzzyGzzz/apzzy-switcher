@@ -1,0 +1,24 @@
+# gradle / IDE
+.gradle/
+build/
+out/
+classes/
+bin/
+*.iml
+.idea/
+.vscode/
+
+# dev runs - zawieraja config i liste kont z testow
+run/
+**/run/
+
+# gotowe jary (dodawaj je na Modrinth, nie do repo)
+dist/
+
+# nigdy nie commituj kont / kluczy
+accounts.json
+master.key
+*.log
+
+# pobierane biblioteki pomocnicze
+versions/*/libs/

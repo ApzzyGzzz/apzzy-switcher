@@ -1,0 +1,46 @@
+plugins {
+	id 'fabric-loom' version "${loom_version}"
+}
+
+base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+
+repositories {
+	mavenCentral()
+	maven { name = 'ViaVersion'; url = 'https://repo.viaversion.com' }
+	maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
+}
+
+sourceSets.main.java.srcDir '../../core/src/main/java'
+
+def javaRelease = project.java_release as int
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// ViaFabricPlus 3.1.2 (wydanie na MC ${project.minecraft_version}, Bedrock wbudowany) - jar-in-jar
+	compileOnly("com.viaversion:viaversion-common:4.10.1") { transitive = false }
+	// w dev VFP ladowany jest z run/mods (pelny jar z bibliotekami)
+	modCompileOnly("maven.modrinth:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+	include("maven.modrinth:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = javaRelease }
+java {
+	sourceCompatibility = JavaVersion.toVersion(javaRelease)
+	targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+loom {
+	runs {
+		client { vmArg "-Dapzzy.selftest=true" }
+	}
+}

@@ -1,0 +1,45 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+
+repositories {
+	mavenCentral()
+	maven { name = 'ViaVersion'; url = 'https://repo.viaversion.com' }
+}
+
+sourceSets.main.java.srcDir '../../core/src/main/java'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// ViaFabricPlus + Bedrock addon, wbudowane w nasz jar (jar-in-jar)
+	compileOnly("com.viaversion:viafabricplus-api:${project.viafabricplus_version}") { transitive = false }
+	compileOnly("com.viaversion:viaversion-common:5.6.0") { transitive = false }
+	// transitive=false: oba jary maja juz w srodku wlasne biblioteki (ViaVersion, ViaBedrock...)
+	implementation("com.viaversion:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+	include("com.viaversion:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+	implementation("com.viaversion:viafabricplus-bedrock:${project.viafabricplus_bedrock_version}") { transitive = false }
+	include("com.viaversion:viafabricplus-bedrock:${project.viafabricplus_bedrock_version}") { transitive = false }
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+loom {
+	runs {
+		client { vmArg "-Dapzzy.selftest=true" }
+	}
+}

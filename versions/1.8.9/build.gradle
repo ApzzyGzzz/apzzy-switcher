@@ -1,0 +1,52 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}"
+}
+
+base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+
+repositories {
+	mavenCentral()
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+sourceSets.main.java.srcDir '../../core/src/main/java'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings(legacy.yarn(project.minecraft_version, project.yarn_build))
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Legacy Fabric API: wymagane przez ViaFabric (resource-loader-v1), wbudowane jar-in-jar
+	modImplementation "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.fabric_version}"
+	include "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.fabric_version}"
+
+	// ViaFabric legacy (Modrinth maven) - jar-in-jar; zawiera ViaVersion/ViaBackwards/ViaRewind
+	modImplementation "maven.modrinth:viafabric:${project.viafabric_version}"
+	include "maven.modrinth:viafabric:${project.viafabric_version}"
+	// API ViaVersion do kompilacji (ta sama wersja co w ViaFabric)
+	compileOnly files("libs/viaversion-api-compile.jar")
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = "UTF-8"
+	it.options.release = 8
+}
+java {
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+loom {
+	runs {
+		client { vmArg "-Dapzzy.selftest=true" }
+	}
+}

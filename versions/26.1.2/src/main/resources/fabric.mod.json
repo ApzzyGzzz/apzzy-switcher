@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "apzzy-switcher",
+  "version": "${version}",
+  "name": "Apzzy Switcher",
+  "description": "Zmiana kont w grze (Microsoft premium + offline) bez restartu oraz zmiana wersji serwera 1.8-26.3 i Bedrock (wbudowany ViaFabricPlus).",
+  "authors": ["apzzy"],
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.apzzy.switcher.mc.SwitcherMod"]
+  },
+  "mixins": ["apzzy-switcher.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.1 <=26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

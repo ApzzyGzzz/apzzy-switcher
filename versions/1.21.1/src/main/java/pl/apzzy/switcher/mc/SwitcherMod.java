@@ -1,0 +1,46 @@
+package pl.apzzy.switcher.mc;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.network.chat.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.apzzy.switcher.core.Switcher;
+import pl.apzzy.switcher.mc.gui.AccountsScreen;
+import pl.apzzy.switcher.mc.gui.VersionScreen;
+
+public final class SwitcherMod implements ClientModInitializer {
+	public static final Logger LOGGER = LoggerFactory.getLogger("apzzy-switcher");
+
+	@Override
+	public void onInitializeClient() {
+		Switcher.init(FabricLoader.getInstance().getConfigDir().toFile(), new SessionApplierImpl());
+		SelfTest.register();
+
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof TitleScreen) {
+				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
+			} else if (screen instanceof JoinMultiplayerScreen) {
+				ViaBridge.hideDefaultButton();
+				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
+				if (ViaBridge.available()) {
+					Screens.getButtons(screen).add(Button.builder(
+							Component.literal("Wersja: " + ViaBridge.targetName()),
+							b -> mc.setScreen(new VersionScreen(screen))).bounds(w - 135, 5, 130, 20).build());
+				}
+			}
+		});
+	}
+
+	private static Button accountsButton(Minecraft mc, Screen parent, int x, int y) {
+		return Button.builder(Component.literal("Konta: " + mc.getUser().getName()),
+				b -> mc.setScreen(new AccountsScreen(parent))).bounds(x, y, 130, 20).build();
+	}
+}
