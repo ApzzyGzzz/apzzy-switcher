@@ -1,6 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.raphimc.vialoader.util.VersionEnum;
 import java.util.List;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -21,11 +21,11 @@ public final class VersionScreen extends Screen {
 
 	@Override
 	protected void init() {
-		List<ProtocolVersion> all = ViaBridge.versions();
+		List<VersionEnum> all = ViaBridge.versions();
 		int perPage = COLS * ROWS;
 		int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
 		page = Math.min(page, pages - 1);
-		ProtocolVersion target = ViaBridge.target();
+		VersionEnum target = ViaBridge.target();
 
 		Component head = Component.literal("Wersja serwera: " + ViaBridge.displayName(target));
 		addRenderableWidget(new StringWidget((width - font.width(head)) / 2, 12, font.width(head), 10, head, font));
@@ -35,7 +35,7 @@ public final class VersionScreen extends Screen {
 		int y0 = 32;
 		int start = page * perPage;
 		for (int i = start; i < Math.min(all.size(), start + perPage); i++) {
-			final ProtocolVersion v = all.get(i);
+			final VersionEnum v = all.get(i);
 			int idx = i - start;
 			String label = (v.equals(target) ? "> " : "") + ViaBridge.displayName(v);
 			Button b = Button.builder(Component.literal(label), btn -> {

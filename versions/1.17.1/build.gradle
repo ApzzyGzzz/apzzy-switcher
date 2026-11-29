@@ -2,11 +2,12 @@ plugins {
 	id 'fabric-loom' version "${loom_version}"
 }
 
-base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+base { archivesName = "apzzy-switcher" }
 
 repositories {
 	mavenCentral()
 	maven { name = 'ViaVersion'; url = 'https://repo.viaversion.com' }
+	maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
 }
 
 sourceSets.main.java.srcDir '../../core/src/main/java'
@@ -17,12 +18,12 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// ViaFabricPlus 4.2.5 (ostatnie wydanie na 1.21.8, Bedrock wbudowany) - jar-in-jar
-	modCompileOnly("com.viaversion:viafabricplus-api:${project.viafabricplus_version}") { transitive = false }
-	compileOnly("com.viaversion:viaversion-common:5.5.1") { transitive = false }
-	// w dev VFP ladowany jest z run/mods (pelny jar z bibliotekami), patrz README
-	modCompileOnly("com.viaversion:viafabricplus:${project.viafabricplus_version}") { transitive = false }
-	include("com.viaversion:viafabricplus:${project.viafabricplus_version}") { transitive = false }
+	// ViaFabric (ViaVersion) + ViaBackwards - jar-in-jar; w dev ladowane z run/mods (patrz README)
+	modCompileOnly("maven.modrinth:viafabric:${project.viafabric_version}") { transitive = false }
+	compileOnly("com.viaversion:viaversion-common:${project.viaversion_version}") { transitive = false }
+	compileOnly("com.viaversion:viaversion-api:${project.viaversion_version}") { transitive = false }
+	include("maven.modrinth:viafabric:${project.viafabric_version}") { transitive = false }
+	include("maven.modrinth:viabackwards:${project.viabackwards_version}") { transitive = false }
 }
 
 processResources {
@@ -31,10 +32,10 @@ processResources {
 	filesMatching("fabric.mod.json") { expand "version": version }
 }
 
-tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
+tasks.withType(JavaCompile).configureEach { it.options.release = 17 }
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
 }
 
 loom {
@@ -42,3 +43,11 @@ loom {
 		client { vmArg "-Dapzzy.selftest=true" }
 	}
 }
+
+tasks.named('runClient') {
+	javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+// wspolne zasoby (ikona) i licencja
+sourceSets.main.resources.srcDir '../../common/resources'
+jar { from('../../LICENSE') { rename { 'LICENSE_apzzy-switcher' } } }

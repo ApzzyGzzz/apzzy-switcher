@@ -1,8 +1,7 @@
 package pl.apzzy.switcher.mc.mixin;
 
 import com.mojang.authlib.minecraft.UserApiService;
-import com.mojang.authlib.services.ProfileResult;
-import java.net.Proxy;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -12,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Pola Minecrafta zalezne od zalogowanego konta - podmieniamy je przy zmianie konta. */
+/** Pola Minecrafta zalezne od zalogowanego konta - podmieniamy je przy zmianie konta (MC 26.1.x). */
 @Mixin(Minecraft.class)
 public interface MinecraftAccessor {
 	@Mutable @Accessor("user")
@@ -32,7 +31,4 @@ public interface MinecraftAccessor {
 
 	@Accessor("reportingContext")
 	void apzzy$setReportingContext(ReportingContext context);
-
-	@Accessor("proxy")
-	Proxy apzzy$getProxy();
 }

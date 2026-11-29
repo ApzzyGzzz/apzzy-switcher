@@ -24,11 +24,14 @@ public final class SwitcherMod implements ClientModInitializer {
 		Switcher.init(FabricLoader.getInstance().getConfigDir().toFile(), new SessionApplierImpl());
 		SelfTest.register();
 
+		// przed init(), zeby VFP nie dodal swojego przycisku juz przy pierwszym otwarciu listy serwerow
+		ScreenEvents.BEFORE_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof JoinMultiplayerScreen) ViaBridge.hideDefaultButton();
+		});
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (screen instanceof TitleScreen) {
 				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
 			} else if (screen instanceof JoinMultiplayerScreen) {
-				ViaBridge.hideDefaultButton();
 				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
 				if (ViaBridge.available()) {
 					Screens.getButtons(screen).add(Button.builder(

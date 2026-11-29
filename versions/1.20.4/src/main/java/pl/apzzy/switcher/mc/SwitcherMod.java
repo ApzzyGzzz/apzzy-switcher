@@ -28,7 +28,7 @@ public final class SwitcherMod implements ClientModInitializer {
 			if (screen instanceof TitleScreen) {
 				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
 			} else if (screen instanceof JoinMultiplayerScreen) {
-				ViaBridge.hideDefaultButton();
+				ViaBridge.hideDefaultButton(screen);
 				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
 				if (ViaBridge.available()) {
 					Screens.getButtons(screen).add(Button.builder(

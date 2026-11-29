@@ -1,6 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
-import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.util.Util;
 import java.net.URI;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -86,7 +86,7 @@ public final class MicrosoftLoginScreen extends Screen {
 	private void openLink() {
 		if (link == null) return;
 		try {
-			Blaze3D.openUri(URI.create(link + (code != null ? "?otc=" + code : "")));
+			Util.getPlatform().openUri(URI.create(link + (code != null ? "?otc=" + code : "")));
 		} catch (Exception e) {
 			line2 = "Otworz recznie: " + link;
 			refresh();

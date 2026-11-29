@@ -45,7 +45,7 @@ final class SelfTest {
 	}
 
 	private static void shot(Minecraft mc, String name) {
-		Screenshot.grab(mc.gameDirectory, "selftest-" + name + ".png", mc.getMainRenderTarget(), 1,
+		Screenshot.grab(mc.gameDirectory, "selftest-" + name + ".png", mc.getMainRenderTarget(),
 				c -> SwitcherMod.LOGGER.info("SELFTEST screenshot {}", name));
 	}
 

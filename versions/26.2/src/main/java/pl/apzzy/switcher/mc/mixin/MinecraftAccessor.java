@@ -1,8 +1,7 @@
 package pl.apzzy.switcher.mc.mixin;
 
 import com.mojang.authlib.minecraft.UserApiService;
-import com.mojang.authlib.services.ProfileResult;
-import java.net.Proxy;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -32,7 +31,4 @@ public interface MinecraftAccessor {
 
 	@Accessor("reportingContext")
 	void apzzy$setReportingContext(ReportingContext context);
-
-	@Accessor("proxy")
-	Proxy apzzy$getProxy();
 }

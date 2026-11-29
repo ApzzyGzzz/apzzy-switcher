@@ -45,11 +45,11 @@ public final class OfflineScreen extends Screen {
 		Account a = Account.offline(name);
 		Switcher.store().addOrReplace(a);
 		Switcher.login(a, (acc, err) -> parent.setStatus(err == null ? "Zalogowano jako " + acc.name + " (offline)" : "Blad: " + err));
-		minecraft.gui.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 
 	@Override
 	public void onClose() {
-		minecraft.gui.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 }

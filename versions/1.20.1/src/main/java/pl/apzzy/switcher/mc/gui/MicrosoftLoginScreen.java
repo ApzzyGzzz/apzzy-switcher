@@ -2,6 +2,7 @@ package pl.apzzy.switcher.mc.gui;
 
 import net.minecraft.Util;
 import java.net.URI;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -95,9 +96,16 @@ public final class MicrosoftLoginScreen extends Screen {
 
 	private void addCentered(String text, int y, int color) {
 		if (text == null || text.isEmpty()) return;
-		Component c = Component.literal(text).withColor(color & 0xFFFFFF);
+		Component c = Component.literal(text).withStyle(s -> s.withColor(color & 0xFFFFFF));
 		int w = font.width(c);
 		addRenderableWidget(new StringWidget((width - w) / 2, y, w, 10, c, font));
+	}
+
+	/** W tej wersji MC Screen.render nie rysuje tla sam. */
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+		renderBackground(g);
+		super.render(g, mouseX, mouseY, delta);
 	}
 
 	@Override

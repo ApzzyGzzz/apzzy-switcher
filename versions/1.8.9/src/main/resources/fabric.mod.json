@@ -1,1 +1,31 @@
-{ "schemaVersion": 1, "id": "apzzy-switcher", "version": "${version}" }
+{
+  "schemaVersion": 1,
+  "id": "apzzy-switcher",
+  "version": "${version}",
+  "name": "Apzzy Switcher",
+  "description": "In-game account switcher (Microsoft premium + offline, no restart) with built-in server version switching powered by ViaFabricPlus/ViaFabric.",
+  "authors": [
+    "apzzy"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/apzzy-switcher",
+    "sources": "https://github.com/ApzzyGzzz/apzzy-switcher",
+    "issues": "https://github.com/ApzzyGzzz/apzzy-switcher/issues"
+  },
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/apzzy-switcher/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.apzzy.switcher.mc.SwitcherMod"
+    ]
+  },
+  "mixins": [
+    "apzzy-switcher.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.11",
+    "minecraft": "1.8.9",
+    "java": ">=8"
+  }
+}

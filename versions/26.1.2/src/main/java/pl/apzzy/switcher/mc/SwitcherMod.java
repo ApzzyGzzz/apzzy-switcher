@@ -24,6 +24,10 @@ public final class SwitcherMod implements ClientModInitializer {
 		Switcher.init(FabricLoader.getInstance().getConfigDir().toFile(), new SessionApplierImpl());
 		SelfTest.register();
 
+		// przed init(), zeby VFP nie dodal swojego przycisku juz przy pierwszym otwarciu listy serwerow
+		ScreenEvents.BEFORE_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof JoinMultiplayerScreen) ViaBridge.hideDefaultButton();
+		});
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (screen instanceof TitleScreen) {
 				Screens.getWidgets(screen).add(accountsButton(mc, screen, 5, 5));
@@ -33,7 +37,7 @@ public final class SwitcherMod implements ClientModInitializer {
 				if (ViaBridge.available()) {
 					Screens.getWidgets(screen).add(Button.builder(
 							Component.literal("Wersja: " + ViaBridge.targetName()),
-							b -> mc.gui.setScreen(new VersionScreen(screen))).bounds(w - 135, 5, 130, 20).build());
+							b -> mc.setScreen(new VersionScreen(screen))).bounds(w - 135, 5, 130, 20).build());
 				}
 			}
 		});
@@ -41,6 +45,6 @@ public final class SwitcherMod implements ClientModInitializer {
 
 	private static Button accountsButton(Minecraft mc, Screen parent, int x, int y) {
 		return Button.builder(Component.literal("Konta: " + mc.getUser().getName()),
-				b -> mc.gui.setScreen(new AccountsScreen(parent))).bounds(x, y, 130, 20).build();
+				b -> mc.setScreen(new AccountsScreen(parent))).bounds(x, y, 130, 20).build();
 	}
 }

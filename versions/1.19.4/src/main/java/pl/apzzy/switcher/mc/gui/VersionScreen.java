@@ -1,7 +1,8 @@
 package pl.apzzy.switcher.mc.gui;
 
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.raphimc.vialoader.util.VersionEnum;
 import java.util.List;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,11 +22,11 @@ public final class VersionScreen extends Screen {
 
 	@Override
 	protected void init() {
-		List<ProtocolVersion> all = ViaBridge.versions();
+		List<VersionEnum> all = ViaBridge.versions();
 		int perPage = COLS * ROWS;
 		int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
 		page = Math.min(page, pages - 1);
-		ProtocolVersion target = ViaBridge.target();
+		VersionEnum target = ViaBridge.target();
 
 		Component head = Component.literal("Wersja serwera: " + ViaBridge.displayName(target));
 		addRenderableWidget(new StringWidget((width - font.width(head)) / 2, 12, font.width(head), 10, head, font));
@@ -35,7 +36,7 @@ public final class VersionScreen extends Screen {
 		int y0 = 32;
 		int start = page * perPage;
 		for (int i = start; i < Math.min(all.size(), start + perPage); i++) {
-			final ProtocolVersion v = all.get(i);
+			final VersionEnum v = all.get(i);
 			int idx = i - start;
 			String label = (v.equals(target) ? "> " : "") + ViaBridge.displayName(v);
 			Button b = Button.builder(Component.literal(label), btn -> {
@@ -55,6 +56,13 @@ public final class VersionScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("Ustawienia Via"), b -> ViaBridge.openAdvancedSettings(this))
 				.bounds(width / 2 - 106, by, 100, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Gotowe"), b -> onClose()).bounds(width / 2 - 2, by, 156, 20).build());
+	}
+
+	/** W tej wersji MC Screen.render nie rysuje tla sam. */
+	@Override
+	public void render(PoseStack g, int mouseX, int mouseY, float delta) {
+		renderBackground(g);
+		super.render(g, mouseX, mouseY, delta);
 	}
 
 	@Override

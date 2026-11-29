@@ -68,6 +68,7 @@ public final class ViaBridge {
 
 	/** Nazwa do wyswietlenia w naszym GUI. */
 	public static String displayName(ProtocolVersion v) {
+		if (v == ProtocolTranslation.AUTO_DETECT_VERSION) return "Auto";
 		String n = v.getName().replace(" (Work in progress)", "");
 		return isBedrock(v) && !n.toLowerCase().contains("bedrock") ? "Bedrock " + n : n;
 	}

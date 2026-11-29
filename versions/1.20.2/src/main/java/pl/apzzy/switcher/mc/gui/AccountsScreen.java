@@ -66,7 +66,7 @@ public final class AccountsScreen extends Screen {
 	}
 
 	private void addText(String text, int y, int color) {
-		Component c = Component.literal(text).withColor(color & 0xFFFFFF);
+		Component c = Component.literal(text).withStyle(s -> s.withColor(color & 0xFFFFFF));
 		int w = font.width(c);
 		addRenderableWidget(new StringWidget((width - w) / 2, y, w, 10, c, font));
 	}

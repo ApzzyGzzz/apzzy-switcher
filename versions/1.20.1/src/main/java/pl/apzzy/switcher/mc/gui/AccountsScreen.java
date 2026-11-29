@@ -1,6 +1,7 @@
 package pl.apzzy.switcher.mc.gui;
 
 import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -66,7 +67,7 @@ public final class AccountsScreen extends Screen {
 	}
 
 	private void addText(String text, int y, int color) {
-		Component c = Component.literal(text).withColor(color & 0xFFFFFF);
+		Component c = Component.literal(text).withStyle(s -> s.withColor(color & 0xFFFFFF));
 		int w = font.width(c);
 		addRenderableWidget(new StringWidget((width - w) / 2, y, w, 10, c, font));
 	}
@@ -90,6 +91,13 @@ public final class AccountsScreen extends Screen {
 			if (yes) Switcher.store().remove(a);
 			minecraft.setScreen(this);
 		}, Component.literal("Usunac konto " + a.name + "?"), Component.literal("Tego nie mozna cofnac.")));
+	}
+
+	/** W tej wersji MC Screen.render nie rysuje tla sam. */
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+		renderBackground(g);
+		super.render(g, mouseX, mouseY, delta);
 	}
 
 	@Override

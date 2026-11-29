@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -46,6 +47,13 @@ public final class OfflineScreen extends Screen {
 		Switcher.store().addOrReplace(a);
 		Switcher.login(a, (acc, err) -> parent.setStatus(err == null ? "Zalogowano jako " + acc.name + " (offline)" : "Blad: " + err));
 		minecraft.setScreen(parent);
+	}
+
+	/** W tej wersji MC Screen.render nie rysuje tla sam. */
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+		renderBackground(g);
+		super.render(g, mouseX, mouseY, delta);
 	}
 
 	@Override

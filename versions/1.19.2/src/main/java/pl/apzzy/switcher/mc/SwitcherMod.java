@@ -5,11 +5,13 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.apzzy.switcher.core.Switcher;
@@ -22,25 +24,36 @@ public final class SwitcherMod implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Switcher.init(FabricLoader.getInstance().getConfigDir().toFile(), new SessionApplierImpl());
+		ViaBridge.hideDefaultButton();
 		SelfTest.register();
 
+		// przed init(), zeby VFP nie dodal swojego przycisku juz przy pierwszym otwarciu listy serwerow
+		ScreenEvents.BEFORE_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof JoinMultiplayerScreen) ViaBridge.hideDefaultButton();
+		});
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (screen instanceof TitleScreen) {
 				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
 			} else if (screen instanceof JoinMultiplayerScreen) {
 				ViaBridge.hideDefaultButton();
+				Screens.getButtons(screen).removeIf(SwitcherMod::isViaButton);
 				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
 				if (ViaBridge.available()) {
-					Screens.getButtons(screen).add(Button.builder(
+					Screens.getButtons(screen).add(new Button(w - 135, 5, 130, 20,
 							Component.literal("Wersja: " + ViaBridge.targetName()),
-							b -> mc.setScreen(new VersionScreen(screen))).bounds(w - 135, 5, 130, 20).build());
+							b -> mc.setScreen(new VersionScreen(screen))));
 				}
 			}
 		});
 	}
 
+	/** Wlasny przycisk ViaFabric ("gui.via_button") - chowamy, mamy swoj. */
+	private static boolean isViaButton(AbstractWidget w) {
+		return w.getMessage().getContents() instanceof TranslatableContents && "gui.via_button".equals(((TranslatableContents) w.getMessage().getContents()).getKey());
+	}
+
 	private static Button accountsButton(Minecraft mc, Screen parent, int x, int y) {
-		return Button.builder(Component.literal("Konta: " + mc.getUser().getName()),
-				b -> mc.setScreen(new AccountsScreen(parent))).bounds(x, y, 130, 20).build();
+		return new Button(x, y, 130, 20, Component.literal("Konta: " + mc.getUser().getName()),
+				b -> mc.setScreen(new AccountsScreen(parent)));
 	}
 }

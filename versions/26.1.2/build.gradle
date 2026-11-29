@@ -2,7 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+base { archivesName = "apzzy-switcher" }
 
 repositories {
 	mavenCentral()
@@ -41,3 +41,7 @@ loom {
 		client { vmArg "-Dapzzy.selftest=true" }
 	}
 }
+
+// wspolne zasoby (ikona) i licencja
+sourceSets.main.resources.srcDir '../../common/resources'
+jar { from('../../LICENSE') { rename { 'LICENSE_apzzy-switcher' } } }

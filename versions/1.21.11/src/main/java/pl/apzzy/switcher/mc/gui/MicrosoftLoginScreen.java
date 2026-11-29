@@ -1,6 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import java.net.URI;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;

@@ -1,9 +1,7 @@
 package pl.apzzy.switcher.mc.mixin;
 
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.yggdrasil.ProfileResult;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -33,10 +31,4 @@ public interface MinecraftAccessor {
 
 	@Accessor("reportingContext")
 	void apzzy$setReportingContext(ReportingContext context);
-
-	@Accessor("authenticationService")
-	YggdrasilAuthenticationService apzzy$getAuthService();
-
-	@Accessor("minecraftSessionService")
-	MinecraftSessionService apzzy$getSessionService();
 }

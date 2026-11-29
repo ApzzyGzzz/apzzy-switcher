@@ -1,11 +1,7 @@
 package pl.apzzy.switcher.mc.gui;
 
-import net.minecraft.Util;
 import java.net.URI;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
+import net.minecraft.Util;
 import pl.apzzy.switcher.core.Account;
 import pl.apzzy.switcher.core.MicrosoftAuth;
 import pl.apzzy.switcher.core.Switcher;
@@ -14,7 +10,7 @@ import pl.apzzy.switcher.core.Switcher;
  * Logowanie premium: pokazujemy kod, gracz wpisuje go na microsoft.com/link
  * w przegladarce, a gra sama konczy logowanie - bez restartu.
  */
-public final class MicrosoftLoginScreen extends Screen {
+public final class MicrosoftLoginScreen extends BaseScreen {
 	private final AccountsScreen parent;
 	private volatile boolean cancelled;
 	private volatile String line1 = "Pobieranie kodu z Microsoft...";
@@ -23,24 +19,22 @@ public final class MicrosoftLoginScreen extends Screen {
 	private volatile String code;
 
 	public MicrosoftLoginScreen(AccountsScreen parent) {
-		super(Component.literal("Logowanie Microsoft"));
+		super("Logowanie Microsoft");
 		this.parent = parent;
 	}
 
 	@Override
-	protected void init() {
+	protected void build() {
 		start();
 		int cx = width / 2, cy = height / 2;
-		addCentered(line1, cy - 50, 0xFFFFFFFF);
-		addCentered(line2, cy - 36, 0xFFAAAAAA);
-		if (code != null) addCentered(code, cy - 16, 0xFFFFFF55);
+		label(line1, cy - 50, 0xFFFFFF);
+		label(line2, cy - 36, 0xAAAAAA);
+		if (code != null) label(code, cy - 16, 0xFFFF55);
 		if (link != null) {
-			addRenderableWidget(Button.builder(Component.literal("Otworz strone logowania"), b -> openLink())
-					.bounds(cx - 100, cy + 4, 200, 20).build());
-			addRenderableWidget(Button.builder(Component.literal("Kopiuj kod"), b -> minecraft.keyboardHandler.setClipboard(code))
-					.bounds(cx - 100, cy + 28, 200, 20).build());
+			button("Otworz strone logowania", cx - 100, cy + 4, 200, 20, b -> openLink());
+			button("Kopiuj kod", cx - 100, cy + 28, 200, 20, b -> minecraft.keyboardHandler.setClipboard(code));
 		}
-		addRenderableWidget(Button.builder(Component.literal("Anuluj"), b -> onClose()).bounds(cx - 100, cy + 56, 200, 20).build());
+		button("Anuluj", cx - 100, cy + 56, 200, 20, b -> onClose());
 	}
 
 	private boolean started;
@@ -80,7 +74,7 @@ public final class MicrosoftLoginScreen extends Screen {
 	}
 
 	private void refresh() {
-		if (minecraft.screen == this) rebuildWidgets();
+		if (minecraft.screen == this) rebuild();
 	}
 
 	private void openLink() {
@@ -91,13 +85,6 @@ public final class MicrosoftLoginScreen extends Screen {
 			line2 = "Otworz recznie: " + link;
 			refresh();
 		}
-	}
-
-	private void addCentered(String text, int y, int color) {
-		if (text == null || text.isEmpty()) return;
-		Component c = Component.literal(text).withColor(color & 0xFFFFFF);
-		int w = font.width(c);
-		addRenderableWidget(new StringWidget((width - w) / 2, y, w, 10, c, font));
 	}
 
 	@Override

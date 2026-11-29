@@ -1,6 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
-import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.util.Util;
 import java.net.URI;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -64,7 +64,7 @@ public final class MicrosoftLoginScreen extends Screen {
 				minecraft.execute(() -> {
 					Switcher.store().addOrReplace(acc);
 					Switcher.login(acc, (a, err) -> parent.setStatus(err == null ? "Zalogowano jako " + a.name + " (Microsoft)" : "Blad: " + err));
-					minecraft.gui.setScreen(parent);
+					minecraft.setScreen(parent);
 				});
 			} catch (InterruptedException ignored) {
 				// gracz anulowal
@@ -80,13 +80,13 @@ public final class MicrosoftLoginScreen extends Screen {
 	}
 
 	private void refresh() {
-		if (minecraft.gui.screen() == this) rebuildWidgets();
+		if (minecraft.screen == this) rebuildWidgets();
 	}
 
 	private void openLink() {
 		if (link == null) return;
 		try {
-			Blaze3D.openUri(URI.create(link + (code != null ? "?otc=" + code : "")));
+			Util.getPlatform().openUri(URI.create(link + (code != null ? "?otc=" + code : "")));
 		} catch (Exception e) {
 			line2 = "Otworz recznie: " + link;
 			refresh();
@@ -103,6 +103,6 @@ public final class MicrosoftLoginScreen extends Screen {
 	@Override
 	public void onClose() {
 		cancelled = true;
-		minecraft.gui.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 }

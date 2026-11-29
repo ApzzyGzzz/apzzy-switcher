@@ -1,7 +1,7 @@
 package pl.apzzy.switcher.mc;
 
 import com.mojang.authlib.minecraft.UserApiService;
-import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -14,7 +14,7 @@ import net.minecraft.util.Util;
 import pl.apzzy.switcher.core.Switcher;
 import pl.apzzy.switcher.mc.mixin.MinecraftAccessor;
 
-/** Podmiana sesji w dzialajacej grze (MC 26.3). */
+/** Podmiana sesji w dzialajacej grze (MC 26.2). */
 public final class SessionApplierImpl implements Switcher.SessionApplier {
 	@Override
 	public void apply(String name, UUID uuid, String accessToken, String xuid, boolean microsoft) {
@@ -27,7 +27,7 @@ public final class SessionApplierImpl implements Switcher.SessionApplier {
 		UserApiService api = UserApiService.OFFLINE;
 		if (microsoft) {
 			try {
-				api = MinecraftServicesDiscoveryService.create(acc.apzzy$getProxy(), true).createUserApiService(accessToken);
+				api = new YggdrasilAuthenticationService(mc.getProxy()).createUserApiService(accessToken);
 			} catch (Exception e) {
 				SwitcherMod.LOGGER.warn("Nie mozna utworzyc UserApiService, czat bedzie niepodpisany", e);
 			}

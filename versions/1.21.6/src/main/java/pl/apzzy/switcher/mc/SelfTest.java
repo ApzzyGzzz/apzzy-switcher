@@ -32,11 +32,18 @@ final class SelfTest {
 				}
 				case 70 -> shot(mc, "2-accounts");
 				case 80 -> mc.setScreen(new JoinMultiplayerScreen(new TitleScreen()));
-				case 100 -> shot(mc, "3-multiplayer");
+				case 100 -> {
+					StringBuilder sb = new StringBuilder();
+					for (net.minecraft.client.gui.components.AbstractWidget b : net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(mc.screen)) {
+						if (b.getY() < 40) sb.append('[').append(b.getMessage().getString()).append(' ').append(b.getClass().getName()).append(' ').append(b.getX()).append(',').append(b.getY()).append(' ').append(b.getWidth()).append('x').append(b.getHeight()).append(" visible=").append(b.visible).append("] ");
+					}
+					SwitcherMod.LOGGER.info("SELFTEST multiplayer top buttons: {}", sb);
+					shot(mc, "3-multiplayer");
+				}
 				case 110 -> mc.setScreen(new VersionScreen(mc.screen));
 				case 130 -> shot(mc, "4-versions");
 				case 140 -> {
-					SwitcherMod.LOGGER.info("SELFTEST versions={} first={} target={}", ViaBridge.versions().size(), ViaBridge.displayName(ViaBridge.versions().get(0)), ViaBridge.targetName());
+					SwitcherMod.LOGGER.info("SELFTEST versions={} first={} last={} target={}", ViaBridge.versions().size(), ViaBridge.displayName(ViaBridge.versions().get(0)), ViaBridge.displayName(ViaBridge.versions().get(ViaBridge.versions().size() - 1)), ViaBridge.targetName());
 					SwitcherMod.LOGGER.info("SELFTEST done");
 				}
 				default -> {}

@@ -1,52 +1,50 @@
 package pl.apzzy.switcher.mc;
 
-import com.viaversion.viafabricplus.ViaFabricPlus;
-import com.viaversion.viafabricplus.api.settings.AbstractSetting;
-import com.viaversion.viafabricplus.api.settings.SettingGroup;
-import com.viaversion.viafabricplus.api.settings.type.ModeSetting;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.api.protocol.version.VersionType;
+import de.florianmichael.viafabricplus.protocoltranslator.ProtocolTranslator;
+import de.florianmichael.viafabricplus.screen.settings.SettingsScreen;
+import de.florianmichael.viafabricplus.settings.impl.GeneralSettings;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.contents.TranslatableContents;
 
-/** Jedyne miejsce, ktore dotyka wbudowanego ViaFabricPlus (MC 1.21.8 -> VFP 4.2.5, Bedrock wbudowany). */
+/** Jedyne miejsce, ktore dotyka wbudowanego ViaFabricPlus (MC 1.20.4 -> VFP 3.1.2, Bedrock wbudowany). */
 public final class ViaBridge {
 	private static boolean vfpButtonHidden;
 
 	public static boolean available() {
 		try {
-			return ViaFabricPlus.getImpl() != null;
+			return ProtocolTranslator.getTargetVersion() != null;
 		} catch (Throwable t) {
 			return false;
 		}
 	}
 
-	/** Chowamy domyslny przycisk VFP - zamiast niego jest nasz. */
-	public static void hideDefaultButton() {
-		if (vfpButtonHidden || !available()) return;
+	/**
+	 * Chowamy domyslny przycisk VFP (opcja "none" = indeks 0) - zamiast niego jest nasz.
+	 * Przy pierwszym otwarciu ekranu VFP zdazyl go juz dodac, wiec usuwamy go tez z ekranu.
+	 */
+	public static void hideDefaultButton(Screen screen) {
+		if (!available()) return;
 		try {
-			for (SettingGroup g : ViaFabricPlus.getImpl().getSettingGroups()) {
-				for (AbstractSetting<?> s : g.getSettings()) {
-					if (s instanceof ModeSetting m && s.getName().getContents() instanceof TranslatableContents tc
-							&& tc.getKey().endsWith("multiplayer_screen_button_orientation")) {
-						m.setValue(0); // "none"
-						vfpButtonHidden = true;
-					}
-				}
+			if (!vfpButtonHidden) {
+				GeneralSettings.global().multiplayerScreenButtonOrientation.setValue(0);
+				vfpButtonHidden = true;
 			}
+			Screens.getButtons(screen).removeIf(w -> "ViaFabricPlus".equals(w.getMessage().getString()));
 		} catch (Throwable t) {
 			SwitcherMod.LOGGER.warn("Nie mozna schowac przycisku ViaFabricPlus", t);
 		}
 	}
 
 	public static ProtocolVersion target() {
-		return ViaFabricPlus.getImpl().getTargetVersion();
+		return ProtocolTranslator.getTargetVersion();
 	}
 
 	public static void setTarget(ProtocolVersion v) {
-		ViaFabricPlus.getImpl().setTargetVersion(v);
+		ProtocolTranslator.setTargetVersion(v);
 	}
 
 	public static String targetName() {
@@ -57,7 +55,7 @@ public final class ViaBridge {
 	private static ProtocolVersion bedrockLatest;
 	private static boolean bedrockLookedUp;
 
-	/** ViaBedrock rejestruje Bedrocka jako zwykla wersje (np. "1.21.111"), wiec szukamy jej po klasie ViaBedrock. */
+	/** ViaBedrock rejestruje Bedrocka jako zwykla wersje, wiec szukamy jej po klasie ViaBedrock. */
 	private static ProtocolVersion bedrockLatest() {
 		if (!bedrockLookedUp) {
 			bedrockLookedUp = true;
@@ -97,7 +95,7 @@ public final class ViaBridge {
 	}
 
 	public static void openAdvancedSettings(Screen parent) {
-		ViaFabricPlus.getImpl().openSettingsScreen(parent);
+		SettingsScreen.INSTANCE.open(parent);
 	}
 
 	private ViaBridge() {}

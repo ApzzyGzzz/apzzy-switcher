@@ -1,52 +1,42 @@
 package pl.apzzy.switcher.mc;
 
-import com.viaversion.viafabricplus.ViaFabricPlus;
-import com.viaversion.viafabricplus.api.settings.AbstractSetting;
-import com.viaversion.viafabricplus.api.settings.SettingGroup;
-import com.viaversion.viafabricplus.api.settings.type.ModeSetting;
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import com.viaversion.viaversion.api.protocol.version.VersionType;
+import de.florianmichael.viafabricplus.ViaFabricPlus;
+import de.florianmichael.viafabricplus.screen.settings.SettingsScreen;
 import java.util.ArrayList;
 import java.util.List;
+import de.florianmichael.viafabricplus.protocolhack.ProtocolHack;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.raphimc.vialoader.util.VersionEnum;
 
-/** Jedyne miejsce, ktore dotyka wbudowanego ViaFabricPlus (MC 1.21.8 -> VFP 4.2.5, Bedrock wbudowany). */
+/**
+ * Jedyne miejsce, ktore dotyka wbudowanego ViaFabricPlus (MC 1.20.2 -> VFP 2.10.1, Bedrock wbudowany).
+ * Stary VFP 2.x: wersje to {@link VersionEnum} z ViaLoadera, cel ustawia statyczne ProtocolHack.setTargetVersion.
+ */
 public final class ViaBridge {
-	private static boolean vfpButtonHidden;
-
 	public static boolean available() {
 		try {
-			return ViaFabricPlus.getImpl() != null;
+			return ViaFabricPlus.INSTANCE != null && ProtocolHack.getTargetVersion() != null;
 		} catch (Throwable t) {
 			return false;
 		}
 	}
 
-	/** Chowamy domyslny przycisk VFP - zamiast niego jest nasz. */
-	public static void hideDefaultButton() {
-		if (vfpButtonHidden || !available()) return;
+	/** VFP 2.x nie ma opcji "brak" dla swojego przycisku - po prostu go usuwamy z ekranu (zamiast niego jest nasz). */
+	public static void hideDefaultButton(Screen screen) {
 		try {
-			for (SettingGroup g : ViaFabricPlus.getImpl().getSettingGroups()) {
-				for (AbstractSetting<?> s : g.getSettings()) {
-					if (s instanceof ModeSetting m && s.getName().getContents() instanceof TranslatableContents tc
-							&& tc.getKey().endsWith("multiplayer_screen_button_orientation")) {
-						m.setValue(0); // "none"
-						vfpButtonHidden = true;
-					}
-				}
-			}
+			Screens.getButtons(screen).removeIf(w -> "ViaFabricPlus".equals(w.getMessage().getString()));
 		} catch (Throwable t) {
 			SwitcherMod.LOGGER.warn("Nie mozna schowac przycisku ViaFabricPlus", t);
 		}
 	}
 
-	public static ProtocolVersion target() {
-		return ViaFabricPlus.getImpl().getTargetVersion();
+	public static VersionEnum target() {
+		return ProtocolHack.getTargetVersion();
 	}
 
-	public static void setTarget(ProtocolVersion v) {
-		ViaFabricPlus.getImpl().setTargetVersion(v);
+	public static void setTarget(VersionEnum v) {
+		ProtocolHack.setTargetVersion(v);
 	}
 
 	public static String targetName() {
@@ -54,50 +44,32 @@ public final class ViaBridge {
 		return displayName(target());
 	}
 
-	private static ProtocolVersion bedrockLatest;
-	private static boolean bedrockLookedUp;
-
-	/** ViaBedrock rejestruje Bedrocka jako zwykla wersje (np. "1.21.111"), wiec szukamy jej po klasie ViaBedrock. */
-	private static ProtocolVersion bedrockLatest() {
-		if (!bedrockLookedUp) {
-			bedrockLookedUp = true;
-			try {
-				bedrockLatest = (ProtocolVersion) Class.forName("net.raphimc.viabedrock.api.BedrockProtocolVersion")
-						.getField("bedrockLatest").get(null);
-			} catch (Throwable ignored) {
-				// brak ViaBedrock
-			}
-		}
-		return bedrockLatest;
-	}
-
-	public static boolean isBedrock(ProtocolVersion v) {
-		ProtocolVersion b = bedrockLatest();
-		return (b != null && b.equals(v)) || v.getName().toLowerCase().contains("bedrock");
+	public static boolean isBedrock(VersionEnum v) {
+		return v == VersionEnum.bedrockLatest || v.getName().toLowerCase().contains("bedrock");
 	}
 
 	/** Nazwa do wyswietlenia w naszym GUI. */
-	public static String displayName(ProtocolVersion v) {
+	public static String displayName(VersionEnum v) {
 		String n = v.getName().replace(" (Work in progress)", "");
 		return isBedrock(v) && !n.toLowerCase().contains("bedrock") ? "Bedrock " + n : n;
 	}
 
 	/** Bedrock i wszystkie wydania Javy od 1.8 wzwyz. Najnowsze na gorze. */
-	public static List<ProtocolVersion> versions() {
-		List<ProtocolVersion> java = new ArrayList<>();
-		List<ProtocolVersion> bedrock = new ArrayList<>();
-		for (ProtocolVersion v : ProtocolVersion.getProtocols()) {
+	public static List<VersionEnum> versions() {
+		List<VersionEnum> java = new ArrayList<>();
+		List<VersionEnum> bedrock = new ArrayList<>();
+		for (VersionEnum v : VersionEnum.SORTED_VERSIONS) {
 			if (isBedrock(v)) bedrock.add(v);
-			else if (v.getVersionType() == VersionType.RELEASE && v.newerThanOrEqualTo(ProtocolVersion.v1_8)) java.add(v);
+			else if (v.name().startsWith("r") && v.isNewerThanOrEqualTo(VersionEnum.r1_8)) java.add(v);
 		}
-		java.sort((a, b) -> a.equals(b) ? 0 : (a.newerThanOrEqualTo(b) ? -1 : 1));
-		List<ProtocolVersion> out = new ArrayList<>(bedrock);
+		java.sort((a, b) -> a == b ? 0 : (a.isNewerThan(b) ? -1 : 1));
+		List<VersionEnum> out = new ArrayList<>(bedrock);
 		out.addAll(java);
 		return out;
 	}
 
 	public static void openAdvancedSettings(Screen parent) {
-		ViaFabricPlus.getImpl().openSettingsScreen(parent);
+		SettingsScreen.INSTANCE.open(parent);
 	}
 
 	private ViaBridge() {}

@@ -2,7 +2,7 @@ plugins {
 	id 'fabric-loom' version "${loom_version}"
 }
 
-base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+base { archivesName = "apzzy-switcher" }
 
 repositories {
 	mavenCentral()
@@ -20,7 +20,7 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// ViaFabricPlus 2.7.6 (wydanie na MC ${project.minecraft_version}, Bedrock wbudowany) - jar-in-jar
+	// ViaFabricPlus 2.8.7 (wydanie na MC ${project.minecraft_version}, Bedrock wbudowany) - jar-in-jar
 	// VFP 2.x ma ViaVersion/ViaLoader/ViaBedrock zcieniowane w jarze - kompilujemy wprost na nim
 	// w dev VFP ladowany jest z run/mods (pelny jar z bibliotekami)
 	modCompileOnly("maven.modrinth:viafabricplus:${project.viafabricplus_version}") { transitive = false }
@@ -44,3 +44,12 @@ loom {
 		client { vmArg "-Dapzzy.selftest=true" }
 	}
 }
+
+// klient testowy na tej samej Javie, ktorej wymaga ta wersja MC
+tasks.withType(net.fabricmc.loom.task.AbstractRunTask).configureEach {
+	javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaRelease) }
+}
+
+// wspolne zasoby (ikona) i licencja
+sourceSets.main.resources.srcDir '../../common/resources'
+jar { from('../../LICENSE') { rename { 'LICENSE_apzzy-switcher' } } }

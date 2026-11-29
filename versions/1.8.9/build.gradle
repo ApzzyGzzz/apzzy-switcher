@@ -3,7 +3,7 @@ plugins {
 	id "legacy-looming" version "${loom_version}"
 }
 
-base { archivesName = "apzzy-switcher-mc${project.minecraft_version}" }
+base { archivesName = "apzzy-switcher" }
 
 repositories {
 	mavenCentral()
@@ -13,6 +13,8 @@ repositories {
 	}
 }
 
+configurations { devMods { transitive = false } }
+
 sourceSets.main.java.srcDir '../../core/src/main/java'
 
 dependencies {
@@ -21,16 +23,42 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	// Legacy Fabric API: wymagane przez ViaFabric (resource-loader-v1), wbudowane jar-in-jar
 	modImplementation "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.fabric_version}"
-	include "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.fabric_version}"
+	// moduly LFAPI potrzebne ViaFabric (resource-loader wymagany, command-api zalecany) + ich zaleznosci
+	["legacy-fabric-api-base", "legacy-fabric-api-base-common",
+	 "legacy-fabric-resource-loader-v1", "legacy-fabric-resource-loader-v1-common",
+	 "legacy-fabric-command-api-v1",
+	 "legacy-fabric-lifecycle-events-v1", "legacy-fabric-lifecycle-events-v1-common"].each {
+		include(legacy.apiModule(it, project.fabric_version))
+	}
 
 	// ViaFabric legacy (Modrinth maven) - jar-in-jar; zawiera ViaVersion/ViaBackwards/ViaRewind
-	modImplementation "maven.modrinth:viafabric:${project.viafabric_version}"
+	modCompileOnly "maven.modrinth:viafabric:${project.viafabric_version}"
+	// w dev ViaFabric musi byc w run/mods (Loader sam go remapuje i laduje jego jar-in-jar: ViaVersion itd.)
+	devMods "maven.modrinth:viafabric:${project.viafabric_version}"
 	include "maven.modrinth:viafabric:${project.viafabric_version}"
 	// API ViaVersion do kompilacji (ta sama wersja co w ViaFabric)
 	compileOnly files("libs/viaversion-api-compile.jar")
 }
 
+// Obejscie bledu w ViaFabric 0.4.21+130-legacy: wbudowane ViaVersion/ViaBackwards (JvmDowngrader)
+// odwoluja sie do klas-stubow (np. ...jvmdg.j16.stub.java_base.J_L_Record), ktore leza tylko w
+// META-INF/versions/N/ (a jar nie jest Multi-Release), wiec nie da sie ich zaladowac -> crash ViaBackwards
+// przy starcie. Wyciagamy te stuby do korzenia naszego jara (ten sam classloader Knot).
+def jvmdgStubs = tasks.register('jvmdgStubs', Copy) {
+	def vf = configurations.devMods
+	from({
+		vf.collectMany { f ->
+			zipTree(f).matching { include 'META-INF/jars/viaversion-*.jar', 'META-INF/jars/viabackwards-*.jar' }.files
+		}.collect { nested -> zipTree(nested).matching { include 'META-INF/versions/*/**/jvmdg/**/*.class' } }
+	})
+	eachFile { it.path = it.path.replaceFirst('^META-INF/versions/[0-9]+/', '') }
+	includeEmptyDirs = false
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	into layout.buildDirectory.dir('generated/jvmdg-stubs')
+}
+
 processResources {
+	from(jvmdgStubs)
 	def version = project.version
 	inputs.property "version", version
 	filesMatching("fabric.mod.json") { expand "version": version }
@@ -50,3 +78,17 @@ loom {
 		client { vmArg "-Dapzzy.selftest=true" }
 	}
 }
+
+// Dev run: LWJGL2 / MC 1.8.9 nie lubi najnowszych JDK - odpalamy na Javie 17
+tasks.register('copyDevMods', Copy) {
+	from configurations.devMods
+	into 'run/mods'
+}
+tasks.named('runClient') {
+	dependsOn 'copyDevMods'
+	javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+// wspolne zasoby (ikona) i licencja
+sourceSets.main.resources.srcDir '../../common/resources'
+jar { from('../../LICENSE') { rename { 'LICENSE_apzzy-switcher' } } }

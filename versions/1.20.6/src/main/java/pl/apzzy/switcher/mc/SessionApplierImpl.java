@@ -13,7 +13,7 @@ import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import pl.apzzy.switcher.core.Switcher;
 import pl.apzzy.switcher.mc.mixin.MinecraftAccessor;
 
-/** Podmiana sesji w dzialajacej grze (MC 1.21.8). */
+/** Podmiana sesji w dzialajacej grze (MC 1.20.6). */
 public final class SessionApplierImpl implements Switcher.SessionApplier {
 	@Override
 	public void apply(String name, UUID uuid, String accessToken, String xuid, boolean microsoft) {

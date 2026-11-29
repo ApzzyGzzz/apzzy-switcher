@@ -58,9 +58,9 @@ public final class AccountsScreen extends Screen {
 		Button next = Button.builder(Component.literal(">"), b -> { page++; rebuildWidgets(); }).bounds(cx - 66, by, 20, 20).build();
 		next.active = page < pages - 1;
 		addRenderableWidget(next);
-		addRenderableWidget(Button.builder(Component.literal("+ Microsoft (premium)"), b -> minecraft.gui.setScreen(new MicrosoftLoginScreen(this)))
+		addRenderableWidget(Button.builder(Component.literal("+ Microsoft (premium)"), b -> minecraft.setScreen(new MicrosoftLoginScreen(this)))
 				.bounds(cx - 42, by, 120, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("+ Offline"), b -> minecraft.gui.setScreen(new OfflineScreen(this)))
+		addRenderableWidget(Button.builder(Component.literal("+ Offline"), b -> minecraft.setScreen(new OfflineScreen(this)))
 				.bounds(cx + 80, by, 54, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Gotowe"), b -> onClose()).bounds(cx - 100, height - 28, 200, 20).build());
 	}
@@ -86,14 +86,14 @@ public final class AccountsScreen extends Screen {
 	}
 
 	private void confirmDelete(Account a) {
-		minecraft.gui.setScreen(new ConfirmScreen(yes -> {
+		minecraft.setScreen(new ConfirmScreen(yes -> {
 			if (yes) Switcher.store().remove(a);
-			minecraft.gui.setScreen(this);
+			minecraft.setScreen(this);
 		}, Component.literal("Usunac konto " + a.name + "?"), Component.literal("Tego nie mozna cofnac.")));
 	}
 
 	@Override
 	public void onClose() {
-		minecraft.gui.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 }

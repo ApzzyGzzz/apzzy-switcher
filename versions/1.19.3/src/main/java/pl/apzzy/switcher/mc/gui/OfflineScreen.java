@@ -2,37 +2,40 @@ package pl.apzzy.switcher.mc.gui;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import pl.apzzy.switcher.core.Account;
 import pl.apzzy.switcher.core.Switcher;
 
 /** Dodanie konta non-premium (offline) - wystarczy nick. */
-public final class OfflineScreen extends Screen {
+public final class OfflineScreen extends BaseScreen {
 	private final AccountsScreen parent;
 	private EditBox nameBox;
 	private Button addButton;
 
 	public OfflineScreen(AccountsScreen parent) {
-		super(Component.literal("Konto offline"));
+		super("Konto offline");
 		this.parent = parent;
 	}
 
 	@Override
-	protected void init() {
+	protected void build() {
 		int cx = width / 2;
-		Component t = Component.literal("Nick konta offline (non-premium):");
-		addRenderableWidget(new StringWidget(cx - font.width(t) / 2, height / 2 - 40, font.width(t), 10, t, font));
-		nameBox = new EditBox(font, cx - 100, height / 2 - 24, 200, 20, Component.literal("Nick"));
+		label("Nick konta offline (non-premium):", height / 2 - 40, 0xFFFFFF);
+		String old = nameBox == null ? "" : nameBox.getValue();
+		nameBox = new EditBox(font, cx - 100, height / 2 - 24, 200, 20, lit("Nick"));
 		nameBox.setMaxLength(16);
+		nameBox.setValue(old);
 		nameBox.setResponder(s -> updateButton());
-		addRenderableWidget(nameBox);
-		addButton = Button.builder(Component.literal("Dodaj i zaloguj"), b -> add()).bounds(cx - 100, height / 2 + 4, 98, 20).build();
-		addRenderableWidget(addButton);
-		addRenderableWidget(Button.builder(Component.literal("Anuluj"), b -> onClose()).bounds(cx + 2, height / 2 + 4, 98, 20).build());
-		setInitialFocus(nameBox);
+		add(nameBox);
+		addButton = button("Dodaj i zaloguj", cx - 100, height / 2 + 4, 98, 20, b -> add());
+		button("Anuluj", cx + 2, height / 2 + 4, 98, 20, b -> onClose());
+		setFocused(nameBox);
+		nameBox.setFocus(true);
 		updateButton();
+	}
+
+	@Override
+	public void tick() {
+		if (nameBox != null) nameBox.tick();
 	}
 
 	private void updateButton() {
