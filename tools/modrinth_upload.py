@@ -152,6 +152,16 @@ def main():
         st, res = call("POST", "/version", tok, body, ct)
         if st == 200:
             ok += 1
+            # srodowisko (tylko klient) ustawia sie przez API v3
+            req = urllib.request.Request(f"https://api.modrinth.com/v3/version/{res['id']}", method="PATCH",
+                                         data=json.dumps({"environment": "client_only"}).encode())
+            req.add_header("User-Agent", UA)
+            req.add_header("Authorization", tok)
+            req.add_header("Content-Type", "application/json")
+            try:
+                urllib.request.urlopen(req, timeout=60)
+            except urllib.error.HTTPError as e:
+                print(f"  (nie ustawiono environment: HTTP {e.code})")
             print(f"+ {number}: wrzucono ({size:.1f} MB)")
         else:
             fail += 1
