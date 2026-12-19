@@ -22,3 +22,8 @@ master.key
 
 # pobierane biblioteki pomocnicze
 versions/*/libs/
+
+# nagrania i inne duze pliki nie naleza do repo
+*.mp4
+*.mov
+*.mkv

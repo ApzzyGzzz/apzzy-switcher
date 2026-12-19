@@ -24,7 +24,13 @@ PROJECT = "apzzy-switcher"
 API = "https://api.modrinth.com/v2"
 UA = "apzzy-switcher-uploader/1.0 (github.com/ApzzyGzzz/apzzy-switcher)"
 FABRIC_API = "P7dR8mSH"
-MOD_VERSION = "1.0.0"
+MOD_VERSION = "1.0.1"
+
+# co nowego w tej wersji (pokazywane na gorze changelogu kazdego pliku)
+CHANGES = [
+    "Fixed: the Accounts and Version buttons no longer overlap buttons added by other mods (e.g. proxy mods) or the screen title. They now pick free space on the top bar and shrink when needed.",
+    "Added tooltips to the Accounts and Version buttons.",
+]
 
 # folder w versions/ -> (wersje gry na Modrinth, loader, silnik wersji, Bedrock)
 BUILDS = {
@@ -92,8 +98,9 @@ def multipart(data: dict, file_path: pathlib.Path):
 
 def changelog(folder, engine, bedrock):
     gv = ", ".join(BUILDS[folder][0])
-    return (f"**Initial release for Minecraft {gv}.**\n\n"
-            f"- In-game account switcher: Microsoft (premium) via device-code login and offline accounts, switched without restarting.\n"
+    head = (f"**{MOD_VERSION} for Minecraft {gv}**\n\n" + "".join(f"- {c}\n" for c in CHANGES) + "\n**Features:**\n") if CHANGES else f"**Initial release for Minecraft {gv}.**\n\n"
+    return (head
+            + f"- In-game account switcher: Microsoft (premium) via device-code login and offline accounts, switched without restarting.\n"
             f"- Tokens are stored encrypted (AES-256-GCM); the key is kept outside the game folder.\n"
             f"- Server version switching powered by bundled {engine}."
             + (" Bedrock servers supported." if bedrock else " No Bedrock support on this game version.")

@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MOD_VERSION = "1.0.0"
+MOD_VERSION = "1.0.1"
 DESCRIPTION = ("In-game account switcher (Microsoft premium + offline, no restart) "
                "with built-in server version switching powered by ViaFabricPlus/ViaFabric.")
 CONTACT = {

@@ -1,5 +1,9 @@
 package pl.apzzy.switcher.mc;
 
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.event.Event;
+import java.util.List;
+import java.util.ArrayList;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -20,6 +24,7 @@ import pl.apzzy.switcher.mc.gui.VersionScreen;
 
 public final class SwitcherMod implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("apzzy-switcher");
+	private static final ResourceLocation LATE = new ResourceLocation("apzzy-switcher", "late");
 
 	@Override
 	public void onInitializeClient() {
@@ -31,19 +36,27 @@ public final class SwitcherMod implements ClientModInitializer {
 		ScreenEvents.BEFORE_INIT.register((mc, screen, w, h) -> {
 			if (screen instanceof JoinMultiplayerScreen) ViaBridge.hideDefaultButton();
 		});
-		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-			if (screen instanceof TitleScreen) {
-				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
-			} else if (screen instanceof JoinMultiplayerScreen) {
+		ScreenEvents.AFTER_INIT.addPhaseOrdering(Event.DEFAULT_PHASE, LATE);
+		ScreenEvents.AFTER_INIT.register(LATE, (mc, screen, w, h) -> {
+			boolean multiplayer = screen instanceof JoinMultiplayerScreen;
+			if (!(screen instanceof TitleScreen) && !multiplayer) return;
+			if (multiplayer) {
 				ViaBridge.hideDefaultButton();
 				Screens.getButtons(screen).removeIf(SwitcherMod::isViaButton);
-				Screens.getButtons(screen).add(accountsButton(mc, screen, 5, 5));
-				if (ViaBridge.available()) {
-					Screens.getButtons(screen).add(new Button(w - 135, 5, 130, 20,
-							new TextComponent("Wersja: " + ViaBridge.targetName()),
-							b -> mc.setScreen(new VersionScreen(screen))));
-				}
 			}
+			List<AbstractWidget> widgets = Screens.getButtons(screen);
+			List<AbstractWidget> others = new ArrayList<AbstractWidget>(widgets);
+			List<TopBar.Slot> slots = new ArrayList<TopBar.Slot>();
+			String nick = mc.getUser().getName();
+			slots.add(new TopBar.Slot(new Button(5, 5, 130, 20, new TextComponent("Konta: " + nick), b -> mc.setScreen(new AccountsScreen(screen))),
+					new TextComponent("Konta: " + nick), new TextComponent(nick), false));
+			if (multiplayer && ViaBridge.available()) {
+				String v = ViaBridge.targetName();
+				slots.add(new TopBar.Slot(new Button(w - 135, 5, 130, 20, new TextComponent("Wersja: " + v), b -> mc.setScreen(new VersionScreen(screen))),
+						new TextComponent("Wersja: " + v), new TextComponent(v), true));
+			}
+			TopBar.layout(w, mc.font, multiplayer ? screen.getTitle() : null, multiplayer ? 20 : -1, others, slots);
+			for (TopBar.Slot sl : slots) widgets.add(sl.button());
 		});
 	}
 
