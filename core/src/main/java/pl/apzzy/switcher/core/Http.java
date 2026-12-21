@@ -17,7 +17,19 @@ final class Http {
 		boolean ok() { return code >= 200 && code < 300; }
 	}
 
+	/** Podmieniane tylko w testach, zeby sprawdzic logowanie bez prawdziwych serwerow. */
+	interface Transport {
+		Response request(String method, String url, String contentType, String body, String bearer) throws IOException;
+	}
+
+	static final Transport NETWORK = Http::send;
+	static volatile Transport transport = NETWORK;
+
 	static Response request(String method, String url, String contentType, String body, String bearer) throws IOException {
+		return transport.request(method, url, contentType, body, bearer);
+	}
+
+	private static Response send(String method, String url, String contentType, String body, String bearer) throws IOException {
 		HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
 		c.setRequestMethod(method);
 		c.setConnectTimeout(15000);

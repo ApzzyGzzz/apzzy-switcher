@@ -31,7 +31,11 @@ public final class Switcher {
 	});
 
 	public static void init(File configDir, SessionApplier sessionApplier) {
-		store = new AccountStore(configDir);
+		init(new AccountStore(configDir), sessionApplier);
+	}
+
+	static void init(AccountStore accountStore, SessionApplier sessionApplier) {
+		store = accountStore;
 		applier = sessionApplier;
 	}
 
@@ -49,10 +53,7 @@ public final class Switcher {
 		IO.execute(() -> {
 			try {
 				Account fresh = acc.needsRefresh() ? MicrosoftAuth.refresh(acc) : acc;
-				if (fresh != acc) {
-					store.remove(acc);
-					store.addOrReplace(fresh);
-				}
+				if (fresh != acc) store.addOrReplace(fresh); // podmienia w miejscu, wiec kolejnosc listy zostaje
 				final Account f = fresh;
 				applier.runOnMain(() -> {
 					applier.apply(f.name, f.uuid(), f.accessToken, f.xuid, true);

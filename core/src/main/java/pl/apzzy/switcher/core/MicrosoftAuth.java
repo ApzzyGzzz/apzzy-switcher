@@ -54,11 +54,22 @@ public final class MicrosoftAuth {
 				if (cancel != null && cancel.cancelled()) throw new InterruptedException("cancelled");
 				Thread.sleep(250);
 			}
-			Http.Response r = Http.postForm(TOKEN_URL, "client_id=" + CLIENT_ID
-					+ "&grant_type=" + enc("urn:ietf:params:oauth:grant-type:device_code")
-					+ "&device_code=" + enc(code.deviceCode));
+			Http.Response r;
+			try {
+				r = Http.postForm(TOKEN_URL, "client_id=" + CLIENT_ID
+						+ "&grant_type=" + enc("urn:ietf:params:oauth:grant-type:device_code")
+						+ "&device_code=" + enc(code.deviceCode));
+			} catch (IOException e) {
+				continue; // chwilowy brak sieci: kod jest dalej wazny, probujemy do jego wygasniecia
+			}
+			if (r.code >= 500) continue; // chwilowa awaria po stronie Microsoft
 			JsonObject o = Json.parse(r.body);
-			if (r.ok() && o != null) return loginWithMsa(Json.str(o, "access_token"), Json.str(o, "refresh_token"));
+			if (r.ok() && o != null) {
+				Account a = loginWithMsa(Json.str(o, "access_token"), Json.str(o, "refresh_token"));
+				// gracz mogl zamknac ekran, gdy trwaly ostatnie zapytania - wtedy nic juz nie zmieniamy
+				if (cancel != null && cancel.cancelled()) throw new InterruptedException("cancelled");
+				return a;
+			}
 			String err = Json.str(o, "error");
 			if ("authorization_pending".equals(err)) continue;
 			if ("slow_down".equals(err)) { interval += 5000; continue; }
@@ -75,8 +86,10 @@ public final class MicrosoftAuth {
 		Http.Response r = Http.postForm(TOKEN_URL, "client_id=" + CLIENT_ID + "&grant_type=refresh_token"
 				+ "&scope=" + enc(SCOPE) + "&refresh_token=" + enc(acc.refreshToken));
 		JsonObject o = Json.parse(r.body);
-		if (!r.ok() || o == null) throw new AuthException(Msg.of("apzzy.err.session_expired", r.code));
-		return loginWithMsa(Json.str(o, "access_token"), Json.str(o, "refresh_token"));
+		if (r.code == 400 || r.code == 401) throw new AuthException(Msg.of("apzzy.err.session_expired", r.code));
+		if (!r.ok() || o == null) throw new AuthException(Msg.of("apzzy.err.http", "Microsoft", r.code));
+		String newRefresh = Json.str(o, "refresh_token"); // serwer moze go pominac, wtedy stary jest dalej wazny
+		return loginWithMsa(Json.str(o, "access_token"), newRefresh != null ? newRefresh : acc.refreshToken);
 	}
 
 	private static Account loginWithMsa(String msaToken, String refreshToken) throws IOException, AuthException {
