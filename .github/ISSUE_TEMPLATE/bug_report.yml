@@ -1,0 +1,31 @@
+name: Bug report
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste tokens, accounts.json or master.key.** Logs are safe: the mod never writes tokens to them."
+  - type: input
+    id: mod
+    attributes:
+      label: Mod version
+      placeholder: 1.0.1+mc1.21.8
+    validations:
+      required: true
+  - type: input
+    id: launcher
+    attributes:
+      label: Launcher
+      placeholder: Vanilla / Lunar / Prism / ...
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: latest.log or crash report
+      render: text
