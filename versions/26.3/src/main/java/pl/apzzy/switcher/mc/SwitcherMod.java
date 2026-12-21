@@ -10,9 +10,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.chat.Component;
@@ -63,10 +61,5 @@ public final class SwitcherMod implements ClientModInitializer {
 			TopBar.layout(w, mc.font, multiplayer ? screen.getTitle() : null, multiplayer ? 20 : -1, others, slots);
 			for (TopBar.Slot s : slots) widgets.add(s.button());
 		});
-	}
-
-	private static Button accountsButton(Minecraft mc, Screen parent, int x, int y) {
-		return Button.builder(Component.literal("Konta: " + mc.getUser().getName()),
-				b -> mc.gui.setScreen(new AccountsScreen(parent))).bounds(x, y, 130, 20).build();
 	}
 }
