@@ -1,0 +1,25 @@
+// Samodzielny build core: tylko testy. Wersje MC biora zrodla bezposrednio (srcDir '../../core/src/main/java').
+// Uzycie: ./gradlew -p core test
+plugins {
+	id 'java'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+	// najstarszy Gson, z jakim core musi dzialac (Minecraft 1.8.9) - nowsze API nie moze sie tu wkrasc
+	implementation 'com.google.code.gson:gson:2.2.4'
+	testImplementation platform('org.junit:junit-bom:5.11.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+// core dziala na kazdej wersji MC, takze 1.8.9 na Javie 8
+tasks.named('compileJava') { options.release = 8 }
+tasks.named('compileTestJava') { options.release = 17 }
+
+test {
+	useJUnitPlatform()
+	testLogging { events 'failed', 'skipped'; exceptionFormat = 'full' }
+}
