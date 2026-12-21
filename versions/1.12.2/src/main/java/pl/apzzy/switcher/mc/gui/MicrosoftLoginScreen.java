@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import net.minecraft.client.gui.screen.Screen;
 import org.lwjgl.Sys;
 import pl.apzzy.switcher.core.Account;
@@ -14,7 +15,7 @@ import pl.apzzy.switcher.mc.ActionButton;
 public final class MicrosoftLoginScreen extends Screen {
 	private final AccountsScreen parent;
 	private volatile boolean cancelled;
-	private volatile String line1 = "Pobieranie kodu z Microsoft...";
+	private volatile String line1 = T.t("apzzy.microsoft.fetching");
 	private volatile String line2 = "";
 	private volatile String link;
 	private volatile String code;
@@ -30,17 +31,17 @@ public final class MicrosoftLoginScreen extends Screen {
 		buttons.clear();
 		int cx = width / 2, cy = height / 2;
 		if (link != null) {
-			buttons.add(new ActionButton(cx - 100, cy + 4, 200, 20, "Otworz strone logowania", this::openLink));
-			buttons.add(new ActionButton(cx - 100, cy + 28, 200, 20, "Kopiuj kod", () -> setClipboard(code)));
+			buttons.add(new ActionButton(cx - 100, cy + 4, 200, 20, T.t("apzzy.microsoft.open"), this::openLink));
+			buttons.add(new ActionButton(cx - 100, cy + 28, 200, 20, T.t("apzzy.microsoft.copy"), () -> setClipboard(code)));
 		}
-		buttons.add(new ActionButton(cx - 100, cy + 56, 200, 20, "Anuluj", this::close));
+		buttons.add(new ActionButton(cx - 100, cy + 56, 200, 20, T.t("apzzy.cancel"), this::close));
 	}
 
 	@Override
 	public void render(int mouseX, int mouseY, float delta) {
 		renderBackground();
 		int cx = width / 2, cy = height / 2;
-		drawCenteredString(textRenderer, "Logowanie Microsoft", cx, 12, 0xFFFFFF);
+		drawCenteredString(textRenderer, T.t("apzzy.microsoft.title"), cx, 12, 0xFFFFFF);
 		String l1 = line1, l2 = line2, c = code;
 		if (l1 != null && !l1.isEmpty()) drawCenteredString(textRenderer, l1, cx, cy - 50, 0xFFFFFF);
 		if (l2 != null && !l2.isEmpty()) drawCenteredString(textRenderer, l2, cx, cy - 36, 0xAAAAAA);
@@ -56,8 +57,8 @@ public final class MicrosoftLoginScreen extends Screen {
 				final MicrosoftAuth.DeviceCode dc = MicrosoftAuth.requestDeviceCode();
 				code = dc.userCode;
 				link = dc.verificationUri;
-				line1 = "Wejdz na " + dc.verificationUri + " i wpisz kod:";
-				line2 = "(kod skopiowany do schowka)";
+				line1 = T.t("apzzy.microsoft.enter_code", dc.verificationUri);
+				line2 = T.t("apzzy.microsoft.copied");
 				client.submit(() -> {
 					setClipboard(dc.userCode);
 					openLink();
@@ -67,14 +68,14 @@ public final class MicrosoftLoginScreen extends Screen {
 				client.submit(() -> {
 					Switcher.store().addOrReplace(acc);
 					client.setScreen(parent);
-					Switcher.login(acc, (a, err) -> parent.setStatus(err == null ? "Zalogowano jako " + a.name + " (Microsoft)" : "Blad: " + err));
+					Switcher.login(acc, (a, err) -> parent.setStatus(err == null ? T.t("apzzy.status.logged_in_microsoft", a.name) : T.t("apzzy.status.error", T.err(err))));
 				});
 			} catch (InterruptedException ignored) {
 				// gracz anulowal
 			} catch (Exception e) {
 				if (cancelled) return;
-				line1 = "Blad logowania:";
-				line2 = e.getMessage() == null ? e.toString() : e.getMessage();
+				line1 = T.t("apzzy.microsoft.failed");
+				line2 = T.err(e.getMessage() == null ? e.toString() : e.getMessage());
 				code = null;
 				link = null;
 				client.submit(this::refresh);
@@ -95,7 +96,7 @@ public final class MicrosoftLoginScreen extends Screen {
 			try {
 				java.awt.Desktop.getDesktop().browse(java.net.URI.create(url));
 			} catch (Throwable e2) {
-				line2 = "Otworz recznie: " + link;
+				line2 = T.t("apzzy.microsoft.open_manually", link);
 			}
 		}
 	}

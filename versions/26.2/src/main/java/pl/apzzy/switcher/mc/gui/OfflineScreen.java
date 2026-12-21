@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -15,22 +16,22 @@ public final class OfflineScreen extends Screen {
 	private Button addButton;
 
 	public OfflineScreen(AccountsScreen parent) {
-		super(Component.literal("Konto offline"));
+		super(Component.literal(T.t("apzzy.offline.title")));
 		this.parent = parent;
 	}
 
 	@Override
 	protected void init() {
 		int cx = width / 2;
-		Component t = Component.literal("Nick konta offline (non-premium):");
+		Component t = Component.literal(T.t("apzzy.offline.prompt"));
 		addRenderableWidget(new StringWidget(cx - font.width(t) / 2, height / 2 - 40, font.width(t), 10, t, font));
-		nameBox = new EditBox(font, cx - 100, height / 2 - 24, 200, 20, Component.literal("Nick"));
+		nameBox = new EditBox(font, cx - 100, height / 2 - 24, 200, 20, Component.literal(T.t("apzzy.offline.nick")));
 		nameBox.setMaxLength(16);
 		nameBox.setResponder(s -> updateButton());
 		addRenderableWidget(nameBox);
-		addButton = Button.builder(Component.literal("Dodaj i zaloguj"), b -> add()).bounds(cx - 100, height / 2 + 4, 98, 20).build();
+		addButton = Button.builder(Component.literal(T.t("apzzy.offline.add")), b -> add()).bounds(cx - 100, height / 2 + 4, 98, 20).build();
 		addRenderableWidget(addButton);
-		addRenderableWidget(Button.builder(Component.literal("Anuluj"), b -> onClose()).bounds(cx + 2, height / 2 + 4, 98, 20).build());
+		addRenderableWidget(Button.builder(Component.literal(T.t("apzzy.cancel")), b -> onClose()).bounds(cx + 2, height / 2 + 4, 98, 20).build());
 		setInitialFocus(nameBox);
 		updateButton();
 	}
@@ -44,7 +45,7 @@ public final class OfflineScreen extends Screen {
 		if (!Account.isValidName(name)) return;
 		Account a = Account.offline(name);
 		Switcher.store().addOrReplace(a);
-		Switcher.login(a, (acc, err) -> parent.setStatus(err == null ? "Zalogowano jako " + acc.name + " (offline)" : "Blad: " + err));
+		Switcher.login(a, (acc, err) -> parent.setStatus(err == null ? T.t("apzzy.status.logged_in_offline", acc.name) : T.t("apzzy.status.error", T.err(err))));
 		minecraft.gui.setScreen(parent);
 	}
 

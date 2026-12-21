@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import java.util.List;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -17,7 +18,7 @@ public final class AccountsScreen extends BaseScreen {
 	private boolean busy;
 
 	public AccountsScreen(Screen parent) {
-		super("Konta");
+		super(T.t("apzzy.accounts"));
 		this.parent = parent;
 	}
 
@@ -28,7 +29,7 @@ public final class AccountsScreen extends BaseScreen {
 		page = Math.min(page, pages - 1);
 		int cx = width / 2;
 
-		label("Konta - zalogowany: " + minecraft.getUser().getName(), 12, 0xFFFFFF);
+		label(T.t("apzzy.accounts.title", minecraft.getUser().getName()), 12, 0xFFFFFF);
 		if (!status.isEmpty()) label(status, 26, 0xFFAA55);
 
 		int y = 42;
@@ -36,7 +37,7 @@ public final class AccountsScreen extends BaseScreen {
 		for (int i = page * PER_PAGE; i < Math.min(list.size(), (page + 1) * PER_PAGE); i++) {
 			final Account a = list.get(i);
 			boolean current = a.name.equals(minecraft.getUser().getName()) && a.uuid.equalsIgnoreCase(currentUuid);
-			String label = (current ? "> " : "") + a.name + (a.isMicrosoft() ? "  [Microsoft]" : "  [Offline]");
+			String label = (current ? "> " : "") + a.name + (a.isMicrosoft() ? T.t("apzzy.tag.microsoft") : T.t("apzzy.tag.offline"));
 			Button main = button(label, cx - 130, y, 196, 20, b -> login(a));
 			main.active = !busy;
 			button("↑", cx + 70, y, 20, 20, b -> { Switcher.store().move(a, -1); rebuild(); });
@@ -44,7 +45,7 @@ public final class AccountsScreen extends BaseScreen {
 			button("X", cx + 114, y, 20, 20, b -> confirmDelete(a));
 			y += 24;
 		}
-		if (list.isEmpty()) label("Brak kont - dodaj konto Microsoft albo offline.", 90, 0xAAAAAA);
+		if (list.isEmpty()) label(T.t("apzzy.accounts.empty"), 90, 0xAAAAAA);
 
 		int by = height - 52;
 		Button prev = button("<", cx - 130, by, 20, 20, b -> { page--; rebuild(); });
@@ -52,9 +53,9 @@ public final class AccountsScreen extends BaseScreen {
 		labelAt((page + 1) + "/" + pages, cx - 88, by + 5, 0xFFFFFF);
 		Button next = button(">", cx - 66, by, 20, 20, b -> { page++; rebuild(); });
 		next.active = page < pages - 1;
-		button("+ Microsoft (premium)", cx - 42, by, 120, 20, b -> minecraft.setScreen(new MicrosoftLoginScreen(this)));
-		button("+ Offline", cx + 80, by, 54, 20, b -> minecraft.setScreen(new OfflineScreen(this)));
-		button("Gotowe", cx - 100, height - 28, 200, 20, b -> onClose());
+		button(T.t("apzzy.accounts.add_microsoft"), cx - 42, by, 120, 20, b -> minecraft.setScreen(new MicrosoftLoginScreen(this)));
+		button(T.t("apzzy.accounts.add_offline"), cx + 80, by, 54, 20, b -> minecraft.setScreen(new OfflineScreen(this)));
+		button(T.t("apzzy.done"), cx - 100, height - 28, 200, 20, b -> onClose());
 	}
 
 	void setStatus(String s) {
@@ -64,10 +65,10 @@ public final class AccountsScreen extends BaseScreen {
 
 	private void login(Account a) {
 		busy = true;
-		setStatus(a.isMicrosoft() ? "Logowanie na " + a.name + "..." : "");
+		setStatus(a.isMicrosoft() ? T.t("apzzy.status.logging_in", a.name) : "");
 		Switcher.login(a, (acc, err) -> {
 			busy = false;
-			setStatus(err == null ? "Zalogowano jako " + acc.name : "Blad: " + err);
+			setStatus(err == null ? T.t("apzzy.status.logged_in", acc.name) : T.t("apzzy.status.error", T.err(err)));
 		});
 	}
 
@@ -75,7 +76,7 @@ public final class AccountsScreen extends BaseScreen {
 		minecraft.setScreen(new ConfirmScreen(yes -> {
 			if (yes) Switcher.store().remove(a);
 			minecraft.setScreen(this);
-		}, lit("Usunac konto " + a.name + "?"), lit("Tego nie mozna cofnac.")));
+		}, lit(T.t("apzzy.accounts.delete", a.name)), lit(T.t("apzzy.accounts.delete.warning"))));
 	}
 
 	@Override

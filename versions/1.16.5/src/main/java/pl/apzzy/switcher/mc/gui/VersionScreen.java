@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import java.util.List;
 import java.util.Objects;
@@ -14,7 +15,7 @@ public final class VersionScreen extends BaseScreen {
 	private int page;
 
 	public VersionScreen(Screen parent) {
-		super("Wersja serwera");
+		super(T.t("apzzy.version.title"));
 		this.parent = parent;
 	}
 
@@ -26,7 +27,7 @@ public final class VersionScreen extends BaseScreen {
 		page = Math.min(page, pages - 1);
 		ProtocolVersion target = ViaBridge.target();
 
-		label("Wersja serwera: " + ViaBridge.displayName(target), 12, 0xFFFFFF);
+		label(T.t("apzzy.version.current", ViaBridge.displayName(target)), 12, 0xFFFFFF);
 
 		int bw = 96, gap = 4;
 		int x0 = (width - (COLS * bw + (COLS - 1) * gap)) / 2;
@@ -48,10 +49,10 @@ public final class VersionScreen extends BaseScreen {
 		Button next = button(">", width / 2 - 130, by, 20, 20, b -> { page++; rebuild(); });
 		next.active = page < pages - 1;
 		if (ViaBridge.hasAdvancedSettings()) {
-			button("Ustawienia Via", width / 2 - 106, by, 100, 20, b -> ViaBridge.openAdvancedSettings(this));
-			button("Gotowe", width / 2 - 2, by, 156, 20, b -> onClose());
+			button(T.t("apzzy.version.via_settings"), width / 2 - 106, by, 100, 20, b -> ViaBridge.openAdvancedSettings(this));
+			button(T.t("apzzy.done"), width / 2 - 2, by, 156, 20, b -> onClose());
 		} else {
-			button("Gotowe", width / 2 - 106, by, 260, 20, b -> onClose());
+			button(T.t("apzzy.done"), width / 2 - 106, by, 260, 20, b -> onClose());
 		}
 	}
 

@@ -28,7 +28,7 @@ public final class ViaBridge {
 			try {
 				config = Class.forName(VF_MAIN).getField("config").get(null);
 			} catch (Throwable t) {
-				SwitcherMod.LOGGER.warn("Brak ViaFabric - wybor wersji niedostepny", t);
+				SwitcherMod.LOGGER.warn(T.t("apzzy.version.unavailable"), t);
 			}
 		}
 		return config;
@@ -88,7 +88,7 @@ public final class ViaBridge {
 
 	/** Nazwa do wyswietlenia w naszym GUI. */
 	public static String displayName(ProtocolVersion v) {
-		if (v == null) return "Auto";
+		if (v == null) return T.t("apzzy.version.auto");
 		return v.getName().replace(" (Work in progress)", "");
 	}
 

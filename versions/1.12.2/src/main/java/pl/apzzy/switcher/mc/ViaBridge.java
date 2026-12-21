@@ -78,7 +78,7 @@ public final class ViaBridge {
 		if (!available()) return "?";
 		Integer t = targetProtocol();
 		if (t == null) return NATIVE_NAME;
-		if (t == AUTO) return "Auto";
+		if (t == AUTO) return T.t("apzzy.version.auto");
 		ProtocolVersion v = ProtocolVersion.getProtocol(t);
 		return v.isKnown() ? v.getName() : String.valueOf(t);
 	}

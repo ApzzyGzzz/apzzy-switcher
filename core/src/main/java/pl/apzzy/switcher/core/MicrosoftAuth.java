@@ -38,7 +38,7 @@ public final class MicrosoftAuth {
 		Http.Response r = Http.postForm(DEVICE_URL,
 				"client_id=" + CLIENT_ID + "&scope=" + enc(SCOPE) + "&response_type=device_code");
 		JsonObject o = Json.parse(r.body);
-		if (!r.ok() || o == null) throw new AuthException("Microsoft (device code): HTTP " + r.code);
+		if (!r.ok() || o == null) throw new AuthException(Msg.of("apzzy.err.http", "Microsoft (device code)", r.code));
 		return new DeviceCode(Json.str(o, "user_code"), Json.str(o, "verification_uri"), Json.str(o, "device_code"),
 				o.has("interval") ? o.get("interval").getAsInt() : 5,
 				o.has("expires_in") ? o.get("expires_in").getAsInt() : 900);
@@ -63,19 +63,19 @@ public final class MicrosoftAuth {
 			if ("authorization_pending".equals(err)) continue;
 			if ("slow_down".equals(err)) { interval += 5000; continue; }
 			if ("expired_token".equals(err)) break;
-			if ("authorization_declined".equals(err)) throw new AuthException("Logowanie odrzucone.");
-			throw new AuthException("Microsoft: " + (err == null ? "HTTP " + r.code : err));
+			if ("authorization_declined".equals(err)) throw new AuthException(Msg.of("apzzy.err.declined"));
+			throw new AuthException(Msg.of("apzzy.err.microsoft", err == null ? "HTTP " + r.code : err));
 		}
-		throw new AuthException("Kod wygasl, sprobuj ponownie.");
+		throw new AuthException(Msg.of("apzzy.err.code_expired"));
 	}
 
 	/** Odswieza konto MS (nowy token Minecrafta i nowy refresh token). */
 	public static Account refresh(Account acc) throws IOException, AuthException {
-		if (acc.refreshToken == null) throw new AuthException("Brak tokenu odswiezania, zaloguj sie ponownie.");
+		if (acc.refreshToken == null) throw new AuthException(Msg.of("apzzy.err.no_refresh"));
 		Http.Response r = Http.postForm(TOKEN_URL, "client_id=" + CLIENT_ID + "&grant_type=refresh_token"
 				+ "&scope=" + enc(SCOPE) + "&refresh_token=" + enc(acc.refreshToken));
 		JsonObject o = Json.parse(r.body);
-		if (!r.ok() || o == null) throw new AuthException("Sesja Microsoft wygasla, zaloguj sie ponownie (HTTP " + r.code + ").");
+		if (!r.ok() || o == null) throw new AuthException(Msg.of("apzzy.err.session_expired", r.code));
 		return loginWithMsa(Json.str(o, "access_token"), Json.str(o, "refresh_token"));
 	}
 
@@ -94,7 +94,7 @@ public final class MicrosoftAuth {
 			xbl = Http.postJson("https://user.auth.xboxlive.com/user/authenticate", req.toString());
 			if (xbl.ok()) break;
 		}
-		if (!xbl.ok()) throw new AuthException("Xbox Live: HTTP " + xbl.code);
+		if (!xbl.ok()) throw new AuthException(Msg.of("apzzy.err.http", "Xbox Live", xbl.code));
 		String xblToken = Json.str(Json.parse(xbl.body), "Token");
 
 		// 2) XSTS dla Minecrafta
@@ -110,9 +110,9 @@ public final class MicrosoftAuth {
 		Http.Response xsts = Http.postJson("https://xsts.auth.xboxlive.com/xsts/authorize", xreq.toString());
 		if (!xsts.ok()) {
 			String xerr = Json.str(Json.parse(xsts.body), "XErr");
-			if ("2148916233".equals(xerr)) throw new AuthException("To konto Microsoft nie ma profilu Xbox. Zaloguj sie raz na minecraft.net.");
-			if ("2148916238".equals(xerr)) throw new AuthException("Konto dziecka - musi byc dodane do rodziny Microsoft.");
-			throw new AuthException("XSTS: HTTP " + xsts.code + (xerr == null ? "" : " XErr " + xerr));
+			if ("2148916233".equals(xerr)) throw new AuthException(Msg.of("apzzy.err.no_xbox"));
+			if ("2148916238".equals(xerr)) throw new AuthException(Msg.of("apzzy.err.child"));
+			throw new AuthException(Msg.of("apzzy.err.http", "XSTS", xsts.code + (xerr == null ? "" : " XErr " + xerr)));
 		}
 		JsonObject xo = Json.parse(xsts.body);
 		String xstsToken = Json.str(xo, "Token");
@@ -125,15 +125,15 @@ public final class MicrosoftAuth {
 		mreq.addProperty("identityToken", "XBL3.0 x=" + uhs + ";" + xstsToken);
 		Http.Response mc = Http.postJson("https://api.minecraftservices.com/authentication/login_with_xbox", mreq.toString());
 		JsonObject mo = Json.parse(mc.body);
-		if (!mc.ok() || mo == null) throw new AuthException("Minecraft login: HTTP " + mc.code);
+		if (!mc.ok() || mo == null) throw new AuthException(Msg.of("apzzy.err.http", "Minecraft login", mc.code));
 		String mcToken = Json.str(mo, "access_token");
 		long expiresIn = mo.has("expires_in") ? mo.get("expires_in").getAsLong() : 86400L;
 
 		// 4) Profil (nick + UUID). 404 = konto bez kupionej Javy.
 		Http.Response prof = Http.get("https://api.minecraftservices.com/minecraft/profile", mcToken);
-		if (prof.code == 404) throw new AuthException("To konto nie ma kupionego Minecraft: Java Edition.");
+		if (prof.code == 404) throw new AuthException(Msg.of("apzzy.err.no_java"));
 		JsonObject po = Json.parse(prof.body);
-		if (!prof.ok() || po == null) throw new AuthException("Profil Minecraft: HTTP " + prof.code);
+		if (!prof.ok() || po == null) throw new AuthException(Msg.of("apzzy.err.http", "Minecraft profile", prof.code));
 
 		Account a = new Account();
 		a.type = Account.Type.MICROSOFT;

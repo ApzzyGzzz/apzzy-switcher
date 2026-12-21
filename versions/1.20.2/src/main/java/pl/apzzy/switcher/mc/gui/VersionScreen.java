@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import net.raphimc.vialoader.util.VersionEnum;
 import java.util.List;
 import net.minecraft.client.gui.components.Button;
@@ -15,7 +16,7 @@ public final class VersionScreen extends Screen {
 	private int page;
 
 	public VersionScreen(Screen parent) {
-		super(Component.literal("Wersja serwera"));
+		super(Component.literal(T.t("apzzy.version.title")));
 		this.parent = parent;
 	}
 
@@ -27,7 +28,7 @@ public final class VersionScreen extends Screen {
 		page = Math.min(page, pages - 1);
 		VersionEnum target = ViaBridge.target();
 
-		Component head = Component.literal("Wersja serwera: " + ViaBridge.displayName(target));
+		Component head = Component.literal(T.t("apzzy.version.current", ViaBridge.displayName(target)));
 		addRenderableWidget(new StringWidget((width - font.width(head)) / 2, 12, font.width(head), 10, head, font));
 
 		int bw = 96, gap = 4;
@@ -52,9 +53,9 @@ public final class VersionScreen extends Screen {
 		Button next = Button.builder(Component.literal(">"), b -> { page++; rebuildWidgets(); }).bounds(width / 2 - 130, by, 20, 20).build();
 		next.active = page < pages - 1;
 		addRenderableWidget(next);
-		addRenderableWidget(Button.builder(Component.literal("Ustawienia Via"), b -> ViaBridge.openAdvancedSettings(this))
+		addRenderableWidget(Button.builder(Component.literal(T.t("apzzy.version.via_settings")), b -> ViaBridge.openAdvancedSettings(this))
 				.bounds(width / 2 - 106, by, 100, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Gotowe"), b -> onClose()).bounds(width / 2 - 2, by, 156, 20).build());
+		addRenderableWidget(Button.builder(Component.literal(T.t("apzzy.done")), b -> onClose()).bounds(width / 2 - 2, by, 156, 20).build());
 	}
 
 	@Override

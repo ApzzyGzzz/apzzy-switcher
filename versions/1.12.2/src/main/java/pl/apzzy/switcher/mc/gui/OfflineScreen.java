@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import org.lwjgl.input.Keyboard;
@@ -27,9 +28,9 @@ public final class OfflineScreen extends Screen {
 		nameBox.setMaxLength(16);
 		nameBox.setText(old);
 		nameBox.setFocused(true);
-		addButton = new ActionButton(cx - 100, height / 2 + 4, 98, 20, "Dodaj i zaloguj", this::add);
+		addButton = new ActionButton(cx - 100, height / 2 + 4, 98, 20, T.t("apzzy.offline.add"), this::add);
 		buttons.add(addButton);
-		buttons.add(new ActionButton(cx + 2, height / 2 + 4, 98, 20, "Anuluj", () -> client.setScreen(parent)));
+		buttons.add(new ActionButton(cx + 2, height / 2 + 4, 98, 20, T.t("apzzy.cancel"), () -> client.setScreen(parent)));
 		updateButton();
 	}
 
@@ -64,7 +65,7 @@ public final class OfflineScreen extends Screen {
 	@Override
 	public void render(int mouseX, int mouseY, float delta) {
 		renderBackground();
-		drawCenteredString(textRenderer, "Nick konta offline (non-premium):", width / 2, height / 2 - 40, 0xFFFFFF);
+		drawCenteredString(textRenderer, T.t("apzzy.offline.prompt"), width / 2, height / 2 - 40, 0xFFFFFF);
 		nameBox.render();
 		super.render(mouseX, mouseY, delta);
 	}
@@ -75,6 +76,6 @@ public final class OfflineScreen extends Screen {
 		Account a = Account.offline(name);
 		Switcher.store().addOrReplace(a);
 		client.setScreen(parent);
-		Switcher.login(a, (acc, err) -> parent.setStatus(err == null ? "Zalogowano jako " + acc.name + " (offline)" : "Blad: " + err));
+		Switcher.login(a, (acc, err) -> parent.setStatus(err == null ? T.t("apzzy.status.logged_in_offline", acc.name) : T.t("apzzy.status.error", T.err(err))));
 	}
 }

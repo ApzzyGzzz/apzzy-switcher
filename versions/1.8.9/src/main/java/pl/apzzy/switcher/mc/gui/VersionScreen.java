@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import java.util.List;
 import net.minecraft.client.gui.screen.Screen;
@@ -30,9 +31,9 @@ public final class VersionScreen extends Screen {
 		int x0 = (width - (COLS * bw + (COLS - 1) * gap)) / 2;
 		// wiersz specjalny: natywna (bez Via) i automatyczne wykrywanie
 		buttons.add(new ActionButton(x0, 28, bw * 2 + gap, 20,
-				(target == null ? "> " : "") + ViaBridge.NATIVE_NAME + " (natywna, bez Via)", () -> select(null)));
+				(target == null ? "> " : "") + ViaBridge.NATIVE_NAME + " " + T.t("apzzy.version.native"), () -> select(null)));
 		buttons.add(new ActionButton(x0 + 2 * (bw + gap), 28, bw * 2 + gap, 20,
-				(target != null && target == ViaBridge.AUTO ? "> " : "") + "Auto (wykryj serwer)", () -> select(ViaBridge.AUTO)));
+				(target != null && target == ViaBridge.AUTO ? "> " : "") + T.t("apzzy.version.auto_detect"), () -> select(ViaBridge.AUTO)));
 
 		int y0 = 56;
 		int start = page * perPage;
@@ -48,7 +49,7 @@ public final class VersionScreen extends Screen {
 		buttons.add(new ActionButton(width / 2 - 154, by, 20, 20, "<", () -> { page--; init(); }).active(page > 0));
 		buttons.add(new ActionButton(width / 2 - 90, by, 20, 20, ">", () -> { page++; init(); }).active(page < pages - 1));
 		pageLabel = (page + 1) + "/" + pages;
-		buttons.add(new ActionButton(width / 2 - 2, by, 156, 20, "Gotowe", () -> client.setScreen(parent)));
+		buttons.add(new ActionButton(width / 2 - 2, by, 156, 20, T.t("apzzy.done"), () -> client.setScreen(parent)));
 	}
 
 	private void select(Integer protocol) {
@@ -59,7 +60,7 @@ public final class VersionScreen extends Screen {
 	@Override
 	public void render(int mouseX, int mouseY, float delta) {
 		renderBackground();
-		drawCenteredString(textRenderer, "Wersja serwera: " + ViaBridge.targetName(), width / 2, 12, 0xFFFFFF);
+		drawCenteredString(textRenderer, T.t("apzzy.version.current", ViaBridge.targetName()), width / 2, 12, 0xFFFFFF);
 		drawCenteredString(textRenderer, pageLabel, width / 2 - 112, height - 22, 0xFFFFFF);
 		super.render(mouseX, mouseY, delta);
 	}

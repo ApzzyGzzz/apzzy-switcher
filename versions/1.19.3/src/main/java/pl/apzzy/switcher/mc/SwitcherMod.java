@@ -46,12 +46,12 @@ public final class SwitcherMod implements ClientModInitializer {
 			List<AbstractWidget> others = new ArrayList<AbstractWidget>(widgets);
 			List<TopBar.Slot> slots = new ArrayList<TopBar.Slot>();
 			String nick = mc.getUser().getName();
-			slots.add(new TopBar.Slot(Button.builder(Component.literal("Konta: " + nick), b -> mc.setScreen(new AccountsScreen(screen))).bounds(5, 5, 130, 20).build(),
-					Component.literal("Konta: " + nick), Component.literal(nick), false));
+			slots.add(new TopBar.Slot(Button.builder(Component.literal(T.t("apzzy.button.accounts", nick)), b -> mc.setScreen(new AccountsScreen(screen))).bounds(5, 5, 130, 20).build(),
+					Component.literal(T.t("apzzy.button.accounts", nick)), Component.literal(nick), false));
 			if (multiplayer && ViaBridge.available()) {
 				String v = ViaBridge.targetName();
-				slots.add(new TopBar.Slot(Button.builder(Component.literal("Wersja: " + v), b -> mc.setScreen(new VersionScreen(screen))).bounds(w - 135, 5, 130, 20).build(),
-						Component.literal("Wersja: " + v), Component.literal(v), true));
+				slots.add(new TopBar.Slot(Button.builder(Component.literal(T.t("apzzy.button.version", v)), b -> mc.setScreen(new VersionScreen(screen))).bounds(w - 135, 5, 130, 20).build(),
+						Component.literal(T.t("apzzy.button.version", v)), Component.literal(v), true));
 			}
 			TopBar.layout(w, mc.font, multiplayer ? screen.getTitle() : null, multiplayer ? 20 : -1, others, slots);
 			for (TopBar.Slot sl : slots) widgets.add(sl.button());

@@ -1,5 +1,6 @@
 package pl.apzzy.switcher.mc.gui;
 
+import pl.apzzy.switcher.mc.T;
 import java.net.URI;
 import net.minecraft.Util;
 import pl.apzzy.switcher.core.Account;
@@ -13,13 +14,13 @@ import pl.apzzy.switcher.core.Switcher;
 public final class MicrosoftLoginScreen extends BaseScreen {
 	private final AccountsScreen parent;
 	private volatile boolean cancelled;
-	private volatile String line1 = "Pobieranie kodu z Microsoft...";
+	private volatile String line1 = T.t("apzzy.microsoft.fetching");
 	private volatile String line2 = "";
 	private volatile String link;
 	private volatile String code;
 
 	public MicrosoftLoginScreen(AccountsScreen parent) {
-		super("Logowanie Microsoft");
+		super(T.t("apzzy.microsoft.title"));
 		this.parent = parent;
 	}
 
@@ -31,10 +32,10 @@ public final class MicrosoftLoginScreen extends BaseScreen {
 		label(line2, cy - 36, 0xAAAAAA);
 		if (code != null) label(code, cy - 16, 0xFFFF55);
 		if (link != null) {
-			button("Otworz strone logowania", cx - 100, cy + 4, 200, 20, b -> openLink());
-			button("Kopiuj kod", cx - 100, cy + 28, 200, 20, b -> minecraft.keyboardHandler.setClipboard(code));
+			button(T.t("apzzy.microsoft.open"), cx - 100, cy + 4, 200, 20, b -> openLink());
+			button(T.t("apzzy.microsoft.copy"), cx - 100, cy + 28, 200, 20, b -> minecraft.keyboardHandler.setClipboard(code));
 		}
-		button("Anuluj", cx - 100, cy + 56, 200, 20, b -> onClose());
+		button(T.t("apzzy.cancel"), cx - 100, cy + 56, 200, 20, b -> onClose());
 	}
 
 	private boolean started;
@@ -47,8 +48,8 @@ public final class MicrosoftLoginScreen extends BaseScreen {
 				MicrosoftAuth.DeviceCode dc = MicrosoftAuth.requestDeviceCode();
 				code = dc.userCode;
 				link = dc.verificationUri;
-				line1 = "Wejdz na " + dc.verificationUri + " i wpisz kod:";
-				line2 = "(kod skopiowany do schowka)";
+				line1 = T.t("apzzy.microsoft.enter_code", dc.verificationUri);
+				line2 = T.t("apzzy.microsoft.copied");
 				minecraft.execute(() -> {
 					minecraft.keyboardHandler.setClipboard(dc.userCode);
 					openLink();
@@ -57,15 +58,15 @@ public final class MicrosoftLoginScreen extends BaseScreen {
 				Account acc = MicrosoftAuth.pollAndLogin(dc, () -> cancelled);
 				minecraft.execute(() -> {
 					Switcher.store().addOrReplace(acc);
-					Switcher.login(acc, (a, err) -> parent.setStatus(err == null ? "Zalogowano jako " + a.name + " (Microsoft)" : "Blad: " + err));
+					Switcher.login(acc, (a, err) -> parent.setStatus(err == null ? T.t("apzzy.status.logged_in_microsoft", a.name) : T.t("apzzy.status.error", T.err(err))));
 					minecraft.setScreen(parent);
 				});
 			} catch (InterruptedException ignored) {
 				// gracz anulowal
 			} catch (Exception e) {
 				if (cancelled) return;
-				line1 = "Blad logowania:";
-				line2 = e.getMessage() == null ? e.toString() : e.getMessage();
+				line1 = T.t("apzzy.microsoft.failed");
+				line2 = T.err(e.getMessage() == null ? e.toString() : e.getMessage());
 				code = null;
 				link = null;
 				minecraft.execute(this::refresh);
@@ -82,7 +83,7 @@ public final class MicrosoftLoginScreen extends BaseScreen {
 		try {
 			Util.getPlatform().openUri(URI.create(link + (code != null ? "?otc=" + code : "")));
 		} catch (Exception e) {
-			line2 = "Otworz recznie: " + link;
+			line2 = T.t("apzzy.microsoft.open_manually", link);
 			refresh();
 		}
 	}

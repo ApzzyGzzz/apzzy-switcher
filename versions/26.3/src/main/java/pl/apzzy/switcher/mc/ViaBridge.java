@@ -68,7 +68,7 @@ public final class ViaBridge {
 
 	/** Nazwa do wyswietlenia w naszym GUI. */
 	public static String displayName(ProtocolVersion v) {
-		if (v == ProtocolTranslation.AUTO_DETECT_VERSION) return "Auto";
+		if (v == ProtocolTranslation.AUTO_DETECT_VERSION) return T.t("apzzy.version.auto");
 		String n = v.getName().replace(" (Work in progress)", "");
 		return isBedrock(v) && !n.toLowerCase().contains("bedrock") ? "Bedrock " + n : n;
 	}

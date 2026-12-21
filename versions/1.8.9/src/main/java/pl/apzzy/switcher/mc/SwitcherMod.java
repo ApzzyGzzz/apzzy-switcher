@@ -36,14 +36,14 @@ public final class SwitcherMod implements ClientModInitializer {
 			ViaBridge.hideButtons(buttons);
 			buttons.add(accountsButton(mc, screen));
 			if (ViaBridge.available()) {
-				buttons.add(new ActionButton(w - 135, 5, 130, 20, "Wersja: " + ViaBridge.targetName(),
+				buttons.add(new ActionButton(w - 135, 5, 130, 20, T.t("apzzy.button.version", ViaBridge.targetName()),
 						() -> mc.setScreen(new VersionScreen(screen))));
 			}
 		}
 	}
 
 	private static ButtonWidget accountsButton(final MinecraftClient mc, final Screen parent) {
-		return new ActionButton(5, 5, 130, 20, "Konta: " + mc.getSession().getUsername(),
+		return new ActionButton(5, 5, 130, 20, T.t("apzzy.button.accounts", mc.getSession().getUsername()),
 				() -> mc.setScreen(new AccountsScreen(parent)));
 	}
 }
