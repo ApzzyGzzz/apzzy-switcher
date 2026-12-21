@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# nowy push przerywa budowanie poprzedniego, juz nieaktualnego
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   versions:
     name: List versions
@@ -20,9 +25,22 @@ jobs:
       - id: list
         run: echo "list=$(ls versions | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
 
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test
+        run: ./gradlew -p core test
+
   build:
     name: MC ${{ matrix.version }}
-    needs: versions
+    needs: [versions, core]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

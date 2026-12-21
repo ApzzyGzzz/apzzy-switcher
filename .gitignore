@@ -27,3 +27,7 @@ versions/*/libs/
 *.mp4
 *.mov
 *.mkv
+
+# python
+__pycache__/
+*.pyc
