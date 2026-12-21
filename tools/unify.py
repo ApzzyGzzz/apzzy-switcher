@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MOD_VERSION = "1.0.1"
+MOD_VERSION = "1.0.2"
 DESCRIPTION = ("In-game account switcher (Microsoft premium + offline, no restart) "
                "with built-in server version switching powered by ViaFabricPlus/ViaFabric.")
 CONTACT = {
@@ -33,13 +33,13 @@ def unify(folder: pathlib.Path) -> None:
     s = s.replace('archivesName = "apzzy-switcher-mc${project.minecraft_version}"', 'archivesName = "apzzy-switcher"')
     if "common/resources" not in s:
         s += "\n// wspolne zasoby (ikona) i licencja\nsourceSets.main.resources.srcDir '../../common/resources'\njar { from('../../LICENSE') { rename { 'LICENSE_apzzy-switcher' } } }\n"
-    bg.write_text(s, encoding="utf-8")
+    bg.write_text(s, encoding="utf-8", newline="\n")
 
     # gradle.properties: wersja moda z dopiskiem wersji MC
     gp = folder / "gradle.properties"
     p = gp.read_text(encoding="utf-8")
     p = re.sub(r"(?m)^version=.*$", f"version={MOD_VERSION}+mc{name}", p)
-    gp.write_text(p, encoding="utf-8")
+    gp.write_text(p, encoding="utf-8", newline="\n")
 
     # fabric.mod.json
     fj = folder / "src/main/resources/fabric.mod.json"
@@ -51,7 +51,7 @@ def unify(folder: pathlib.Path) -> None:
     data["license"] = "GPL-3.0-or-later"
     order = ["schemaVersion", "id", "version", "name", "description", "authors", "contact", "license", "icon", "environment"]
     data = {k: data[k] for k in order if k in data} | {k: v for k, v in data.items() if k not in order}
-    fj.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    fj.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     # poprawka z portow 1.21.x: chowaj przycisk VFP przed init (tylko wersje z Fabric API ScreenEvents i bez tej poprawki)
     sm = folder / "src/main/java/pl/apzzy/switcher/mc/SwitcherMod.java"
@@ -59,7 +59,7 @@ def unify(folder: pathlib.Path) -> None:
         j = sm.read_text(encoding="utf-8")
         if "BEFORE_INIT" not in j and "ScreenEvents.AFTER_INIT.register" in j and "ViaBridge.hideDefaultButton();" in j:
             j = j.replace("\t\tScreenEvents.AFTER_INIT.register", HIDE_BEFORE_INIT + "\t\tScreenEvents.AFTER_INIT.register", 1)
-            sm.write_text(j, encoding="utf-8")
+            sm.write_text(j, encoding="utf-8", newline="\n")
             print(f"  {name}: dodano BEFORE_INIT")
     print(f"ok {name}")
 

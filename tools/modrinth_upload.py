@@ -24,13 +24,20 @@ PROJECT = "apzzy-switcher"
 API = "https://api.modrinth.com/v2"
 UA = "apzzy-switcher-uploader/1.0 (github.com/ApzzyGzzz/apzzy-switcher)"
 FABRIC_API = "P7dR8mSH"
-MOD_VERSION = "1.0.1"
+MOD_VERSION = "1.0.2"
 
 # co nowego w tej wersji (pokazywane na gorze changelogu kazdego pliku)
 CHANGES = [
-    "Fixed: the Accounts and Version buttons no longer overlap buttons added by other mods (e.g. proxy mods) or the screen title. They now pick free space on the top bar and shrink when needed.",
-    "Added tooltips to the Accounts and Version buttons.",
+    "The mod is now translated: English and Polish, following the game's language setting.",
+    "Fixed: Microsoft login failed after a short network outage while waiting for the code.",
+    "Fixed: the account list could be lost if the game crashed while saving, and a damaged list was silently overwritten.",
+    "Fixed: refreshing a login moved the account to the end of the list.",
+    "Fixed: tokens from a config copied from another computer were erased.",
 ]
+# dodatkowo tylko dla wybranych wersji gry
+CHANGES_FOR = {
+    v: ["Fixed: the game could crash at startup when ViaRewind loaded before ViaBackwards."] for v in ("1.8.9", "1.12.2")
+}
 
 # folder w versions/ -> (wersje gry na Modrinth, loader, silnik wersji, Bedrock)
 BUILDS = {
@@ -98,7 +105,7 @@ def multipart(data: dict, file_path: pathlib.Path):
 
 def changelog(folder, engine, bedrock):
     gv = ", ".join(BUILDS[folder][0])
-    head = (f"**{MOD_VERSION} for Minecraft {gv}**\n\n" + "".join(f"- {c}\n" for c in CHANGES) + "\n**Features:**\n") if CHANGES else f"**Initial release for Minecraft {gv}.**\n\n"
+    head = (f"**{MOD_VERSION} for Minecraft {gv}**\n\n" + "".join(f"- {c}\n" for c in CHANGES + CHANGES_FOR.get(folder, [])) + "\n**Features:**\n") if CHANGES else f"**Initial release for Minecraft {gv}.**\n\n"
     return (head
             + f"- In-game account switcher: Microsoft (premium) via device-code login and offline accounts, switched without restarting.\n"
             f"- Tokens are stored encrypted (AES-256-GCM); the key is kept outside the game folder.\n"

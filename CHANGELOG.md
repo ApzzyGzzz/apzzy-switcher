@@ -4,6 +4,10 @@ All notable changes to Apzzy Switcher. File names use `<mod version>+mc<game ver
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-21
+
+Every game version from 1.8.9 to 26.3.
+
 ### Added
 - The UI is translated: English and Polish, picked from the game's language (English for every other language). Polish texts now have proper diacritics.
 - Microsoft login errors are translated too.
@@ -44,6 +48,7 @@ First release, for every game version from 1.8.9 to 26.3.
 - Account tokens stored only encrypted (AES-256-GCM), with the key kept outside the game folder.
 - Server version picker built on bundled ViaFabricPlus (1.19.4+, with Bedrock where supported) or ViaFabric (older clients).
 
-[Unreleased]: https://github.com/ApzzyGzzz/apzzy-switcher/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ApzzyGzzz/apzzy-switcher/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/ApzzyGzzz/apzzy-switcher/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ApzzyGzzz/apzzy-switcher/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ApzzyGzzz/apzzy-switcher/commits/v1.0.1
