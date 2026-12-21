@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    name: List versions
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "list=$(ls versions | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: MC ${{ matrix.version }}
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJson(needs.versions.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 17 i 21 dla starszych wersji MC (toolchainy), 25 jako domyslna do Gradle i 26.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew -p "versions/${{ matrix.version }}" build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apzzy-switcher-mc${{ matrix.version }}
+          path: |
+            versions/${{ matrix.version }}/build/libs/apzzy-switcher-*.jar
+            !versions/${{ matrix.version }}/build/libs/*-sources.jar
+          if-no-files-found: error
