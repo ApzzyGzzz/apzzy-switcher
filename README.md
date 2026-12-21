@@ -6,6 +6,7 @@
 
 **Switch Minecraft accounts in-game without restarting, and join servers of (almost) any version, including Bedrock, from one Fabric mod.**
 
+[![Build](https://github.com/ApzzyGzzz/apzzy-switcher/actions/workflows/build.yml/badge.svg)](https://github.com/ApzzyGzzz/apzzy-switcher/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Modrinth](https://img.shields.io/badge/Modrinth-apzzy--switcher-1bd96a?logo=modrinth)](https://modrinth.com/mod/apzzy-switcher)
 [![Release](https://img.shields.io/github/v/release/ApzzyGzzz/apzzy-switcher)](https://github.com/ApzzyGzzz/apzzy-switcher/releases/latest)
