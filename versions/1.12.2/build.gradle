@@ -36,8 +36,19 @@ dependencies {
 	// w dev ViaFabric musi byc w run/mods (Loader sam go remapuje i laduje jego jar-in-jar: ViaVersion itd.)
 	devMods "maven.modrinth:viafabric:${project.viafabric_version}"
 	include "maven.modrinth:viafabric:${project.viafabric_version}"
-	// API ViaVersion do kompilacji (ta sama wersja co w ViaFabric)
-	compileOnly files("libs/viaversion-api-compile.jar")
+	// API ViaVersion do kompilacji: wyciagane automatycznie z jara ViaFabric (ta sama wersja, zadnych plikow lokalnych)
+	compileOnly files({ fileTree(layout.buildDirectory.dir('via-compile')).matching { include '*.jar' } }) {
+		builtBy 'extractViaVersion'
+	}
+}
+
+// ViaFabric legacy ma ViaVersion jako jar-in-jar; wyciagamy go do kompilacji naszego kodu
+tasks.register('extractViaVersion', Copy) {
+	def vf = configurations.devMods
+	from({ vf.collect { zipTree(it).matching { include 'META-INF/jars/viaversion-*.jar' } } })
+	eachFile { it.path = it.name }
+	includeEmptyDirs = false
+	into layout.buildDirectory.dir('via-compile')
 }
 
 // Obejscie bledu w ViaFabric 0.4.21+130-legacy: wbudowane ViaVersion/ViaBackwards (JvmDowngrader)
