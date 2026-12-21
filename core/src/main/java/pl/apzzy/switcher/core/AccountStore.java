@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,47 +66,68 @@ public final class AccountStore {
 	private void load() {
 		accounts.clear();
 		if (!file.isFile()) return;
-		boolean hadPlaintext = false;
+		boolean hadPlaintext = false, damaged = false;
 		try {
-			JsonObject root = Json.parse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
-			if (root == null || !root.has("accounts")) return;
-			for (JsonElement e : root.getAsJsonArray("accounts")) {
-				if (!e.isJsonObject()) continue;
-				JsonObject o = e.getAsJsonObject();
-				Account a = new Account();
-				try {
-					a.type = Account.Type.valueOf(Json.str(o, "type"));
-				} catch (Exception ex) {
-					continue;
-				}
-				a.name = Json.str(o, "name");
-				a.uuid = Json.str(o, "uuid");
-				if (a.name == null || a.uuid == null) continue;
-				a.expiresAt = o.has("expiresAt") ? o.get("expiresAt").getAsLong() : 0L;
-				if (a.type == Account.Type.OFFLINE) {
-					a.accessToken = "0";
-				} else if (o.has("secret")) {
-					JsonObject s = Json.parse(box.open(Json.str(o, "secret")));
-					if (s != null) {
-						a.accessToken = Json.str(s, "a");
-						a.refreshToken = Json.str(s, "r");
-						a.xuid = Json.str(s, "x");
-					} else {
-						a.expiresAt = 0L; // nie da sie odszyfrowac: trzeba zalogowac sie ponownie
+			String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+			if (text.trim().isEmpty()) return;
+			JsonObject root = Json.parse(text);
+			if (root == null || !root.has("accounts")) {
+				damaged = true;
+			} else {
+				for (JsonElement e : root.getAsJsonArray("accounts")) {
+					try {
+						JsonObject o = e.getAsJsonObject();
+						accounts.add(read(o));
+						hadPlaintext |= o.has("accessToken") || o.has("refreshToken");
+					} catch (RuntimeException ex) {
+						damaged = true; // jeden zly wpis nie moze zabrac ze soba reszty listy
 					}
-				} else {
-					// stary format (v1) z jawnymi tokenami - wczytaj i od razu zapisz zaszyfrowane
-					a.accessToken = Json.str(o, "accessToken");
-					a.refreshToken = Json.str(o, "refreshToken");
-					a.xuid = Json.str(o, "xuid");
-					hadPlaintext = true;
 				}
-				accounts.add(a);
 			}
 		} catch (Exception e) {
-			System.err.println("[apzzy-switcher] Nie mozna wczytac listy kont: " + e.getClass().getSimpleName());
+			damaged = true;
 		}
+		if (damaged) backupDamaged();
 		if (hadPlaintext) save();
+	}
+
+	/** Rzuca RuntimeException, gdy wpis jest uszkodzony. */
+	private Account read(JsonObject o) {
+		Account a = new Account();
+		a.type = Account.Type.valueOf(Json.str(o, "type"));
+		a.name = Json.str(o, "name");
+		a.uuid = Json.str(o, "uuid");
+		if (a.name == null || a.uuid == null) throw new IllegalArgumentException("name/uuid");
+		a.expiresAt = o.has("expiresAt") ? o.get("expiresAt").getAsLong() : 0L;
+		if (a.type == Account.Type.OFFLINE) {
+			a.accessToken = "0";
+		} else if (o.has("secret")) {
+			JsonObject s = Json.parse(box.open(Json.str(o, "secret")));
+			if (s != null) {
+				a.accessToken = Json.str(s, "a");
+				a.refreshToken = Json.str(s, "r");
+				a.xuid = Json.str(s, "x");
+			} else {
+				a.sealed = Json.str(o, "secret"); // inny klucz: tu trzeba zalogowac sie ponownie, ale tokenow nie kasujemy
+			}
+		} else {
+			// stary format (v1) z jawnymi tokenami - po wczytaniu od razu zapisywany zaszyfrowany
+			a.accessToken = Json.str(o, "accessToken");
+			a.refreshToken = Json.str(o, "refreshToken");
+			a.xuid = Json.str(o, "xuid");
+		}
+		return a;
+	}
+
+	/** Nastepny zapis nadpisze plik, wiec to, czego nie umiemy odczytac, zostawiamy obok. */
+	private void backupDamaged() {
+		File backup = new File(file.getParentFile(), "accounts.broken.json");
+		try {
+			Files.copy(file.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
+			System.err.println("[apzzy-switcher] Lista kont jest uszkodzona, kopia: " + backup.getName());
+		} catch (IOException e) {
+			System.err.println("[apzzy-switcher] Lista kont jest uszkodzona, a kopia sie nie udala: " + e.getClass().getSimpleName());
+		}
 	}
 
 	public synchronized void save() {
@@ -117,7 +139,10 @@ public final class AccountStore {
 			o.addProperty("type", a.type.name());
 			o.addProperty("name", a.name);
 			o.addProperty("uuid", a.uuid);
-			if (a.isMicrosoft()) {
+			if (a.isMicrosoft() && a.sealed != null) {
+				o.addProperty("expiresAt", a.expiresAt);
+				o.addProperty("secret", a.sealed);
+			} else if (a.isMicrosoft()) {
 				o.addProperty("expiresAt", a.expiresAt);
 				JsonObject s = new JsonObject();
 				s.addProperty("a", a.accessToken);
@@ -136,8 +161,12 @@ public final class AccountStore {
 		try {
 			File tmp = new File(file.getPath() + ".tmp");
 			Files.write(tmp.toPath(), Json.GSON.toJson(root).getBytes(StandardCharsets.UTF_8));
-			if (file.exists() && !file.delete()) throw new IOException("delete failed");
-			if (!tmp.renameTo(file)) throw new IOException("rename failed");
+			// podmiana w jednym kroku: w kazdej chwili na dysku jest stara albo nowa lista, nigdy zadna
+			try {
+				Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE);
+			} catch (IOException e) {
+				Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+			}
 		} catch (IOException e) {
 			System.err.println("[apzzy-switcher] Nie mozna zapisac listy kont: " + e.getMessage());
 		}

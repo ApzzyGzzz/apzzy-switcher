@@ -14,6 +14,8 @@ public final class Account {
 	public String refreshToken;   // token odswiezania Microsoft (tylko MS)
 	public String xuid;           // Xbox user id (tylko MS)
 	public long expiresAt;        // ms epoch, kiedy wygasa accessToken
+	/** Zaszyfrowane tokeny, ktorych nie da sie tu odczytac (klucz z innego komputera). Zapisywane z powrotem bez zmian. */
+	String sealed;
 
 	public Account() {}
 
@@ -36,7 +38,7 @@ public final class Account {
 	public boolean isMicrosoft() { return type == Type.MICROSOFT; }
 
 	public boolean needsRefresh() {
-		return isMicrosoft() && System.currentTimeMillis() > expiresAt - 60000L;
+		return isMicrosoft() && (accessToken == null || System.currentTimeMillis() > expiresAt - 60000L);
 	}
 
 	/** Prawidlowy nick Minecrafta: 1-16 znakow, litery/cyfry/podkreslnik. */

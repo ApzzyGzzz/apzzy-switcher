@@ -1,8 +1,11 @@
 package pl.apzzy.switcher.core;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -33,19 +36,42 @@ final class SecretBox {
 	/** Klucz tworzony przy pierwszym uzyciu. */
 	private synchronized byte[] key(boolean create) throws Exception {
 		if (key != null) return key;
-		if (keyFile.isFile()) {
-			byte[] k = Base64.getDecoder().decode(new String(Files.readAllBytes(keyFile.toPath()), StandardCharsets.US_ASCII).trim());
-			if (k.length == 32) return key = k;
-		}
-		if (!create) return null;
-		byte[] k = new byte[32];
-		RNG.nextBytes(k);
+		byte[] k = readKey();
+		if (k != null || !create) return key = k;
+
 		File dir = keyFile.getParentFile();
 		dir.mkdirs();
-		Files.write(keyFile.toPath(), Base64.getEncoder().encode(k));
 		restrict(dir, true);
-		restrict(keyFile, false);
+		if (keyFile.exists()) {
+			// uszkodzony klucz: odkladamy go na bok, inaczej tokenow nie daloby sie juz nigdy zapisac
+			Files.move(keyFile.toPath(), new File(dir, keyFile.getName() + ".broken").toPath(), StandardCopyOption.REPLACE_EXISTING);
+		}
+		k = new byte[32];
+		RNG.nextBytes(k);
+		// najpierw caly plik pod inna nazwa, wiec nikt nie zobaczy klucza zapisanego do polowy
+		File tmp = File.createTempFile(keyFile.getName(), ".tmp", dir);
+		try {
+			restrict(tmp, false);
+			Files.write(tmp.toPath(), Base64.getEncoder().encode(k));
+			Files.move(tmp.toPath(), keyFile.toPath());
+		} catch (FileAlreadyExistsException e) {
+			k = readKey(); // druga gra uruchomiona w tej samej chwili byla szybsza - uzywamy jej klucza
+			if (k == null) throw e;
+		} finally {
+			Files.deleteIfExists(tmp.toPath());
+		}
 		return key = k;
+	}
+
+	/** null, gdy klucza nie ma albo jest uszkodzony. */
+	private byte[] readKey() throws IOException {
+		if (!keyFile.isFile()) return null;
+		try {
+			byte[] k = Base64.getDecoder().decode(new String(Files.readAllBytes(keyFile.toPath()), StandardCharsets.US_ASCII).trim());
+			return k.length == 32 ? k : null;
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
 	}
 
 	/** Tylko wlasciciel moze czytac klucz (POSIX: 600/700; Windows: profil uzytkownika i tak jest prywatny). */

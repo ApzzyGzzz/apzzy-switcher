@@ -78,6 +78,28 @@ class AccountStoreTest {
 	}
 
 	@Test
+	void changesOnAnotherComputerDoNotDestroyTokens() {
+		open("computer-a").addOrReplace(TestData.microsoft("Premium", 1));
+		open("computer-b").addOrReplace(Account.offline("Cracked"));
+		AccountStore back = open("computer-a");
+		assertEquals(Arrays.asList("Premium", "Cracked"), TestData.names(back));
+		assertEquals("REFRESH-Premium", back.all().get(0).refreshToken);
+		assertFalse(back.all().get(0).needsRefresh());
+	}
+
+	@Test
+	void damagedFileIsBackedUpInsteadOfOverwritten() throws Exception {
+		write("{\"version\":2,\"accounts\":[{\"type\":\"OFFL");
+		open("key").addOrReplace(Account.offline("New"));
+		assertEquals(Arrays.asList("New"), TestData.names(open("key")));
+		try (Stream<Path> files = Files.list(json().getParent())) {
+			Path backup = files.filter(p -> p.getFileName().toString().contains("broken")).findFirst().orElse(null);
+			assertNotNull(backup, "brak kopii uszkodzonego pliku");
+			assertTrue(new String(Files.readAllBytes(backup)).contains("OFFL"));
+		}
+	}
+
+	@Test
 	void leavesNoTemporaryFiles() throws Exception {
 		AccountStore s = open("key");
 		s.addOrReplace(Account.offline("A"));
@@ -85,5 +107,13 @@ class AccountStoreTest {
 		try (Stream<Path> files = Files.list(json().getParent())) {
 			assertEquals(1, files.count());
 		}
+	}
+
+	@Test
+	void oneDamagedEntryDoesNotLoseTheOthers() throws Exception {
+		write("{\"version\":2,\"accounts\":[{\"type\":\"OFFLINE\",\"name\":\"A\",\"uuid\":\"00000000-0000-0000-0000-000000000001\"},"
+				+ "{\"type\":\"???\"},\"smiec\",{\"type\":\"OFFLINE\",\"name\":\"B\",\"uuid\":\"00000000-0000-0000-0000-000000000002\"}]}");
+		assertEquals(Arrays.asList("A", "B"), TestData.names(open("key")));
+		assertTrue(Files.exists(json().resolveSibling("accounts.broken.json")));
 	}
 }

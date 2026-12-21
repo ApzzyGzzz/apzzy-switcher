@@ -45,4 +45,12 @@ class SecretBoxTest {
 		assertNull(new SecretBox(key("a")).open("AAAA"));
 		assertFalse(key("a").exists());
 	}
+
+	@Test
+	void damagedKeyFileDoesNotBlockSavingForever() throws Exception {
+		Files.createDirectories(key("a").toPath().getParent());
+		Files.write(key("a").toPath(), "%%% uszkodzony %%%".getBytes());
+		String sealed = new SecretBox(key("a")).seal("tajne");
+		assertEquals("tajne", new SecretBox(key("a")).open(sealed));
+	}
 }
