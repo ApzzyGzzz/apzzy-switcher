@@ -29,6 +29,9 @@
 - Our own **Version** button in the multiplayer menu: pick the server version before connecting.
 - **Java 1.8 → latest** and **Bedrock** (where supported), powered by the bundled [ViaFabricPlus](https://github.com/ViaVersion/ViaFabricPlus), or [ViaFabric](https://github.com/ViaVersion/ViaFabric) on older clients. Nothing extra to install.
 
+### Your language
+The interface is in **English** and **Polish**, following the game's language setting. More translations are welcome: add a file in `common/resources/assets/apzzy-switcher/lang/`.
+
 ### Plays nicely with other mods
 The Accounts and Version buttons are added after every other mod and placed in free space on the top bar. They never cover buttons from other mods, such as proxy mods.
 

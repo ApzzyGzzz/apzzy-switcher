@@ -4,9 +4,17 @@ All notable changes to Apzzy Switcher. File names use `<mod version>+mc<game ver
 
 ## [Unreleased]
 
+### Added
+- The UI is translated: English and Polish, picked from the game's language (English for every other language). Polish texts now have proper diacritics.
+- Microsoft login errors are translated too.
+
+### Fixed
+- 1.8.9 / 1.12.2: startup crash when ViaFabric started ViaRewind before ViaBackwards (NPE in `BackwardsProtocolLogger`).
+
 ### Changed
 - Legacy Fabric builds (1.8.9, 1.12.2) extract the ViaVersion API from the ViaFabric dependency at build time, so a fresh clone builds without local-only jars.
 - Removed dead code left over from the top-bar rework.
+- CI builds every game version on GitHub Actions.
 - Added `.editorconfig`, `CONTRIBUTING.md`, `SECURITY.md` and issue templates.
 
 ## [1.0.1] - 2026-12-19
