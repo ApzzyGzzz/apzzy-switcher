@@ -2,6 +2,16 @@
   "required": true,
   "package": "pl.apzzy.switcher.mc.mixin",
   "compatibilityLevel": "JAVA_8",
-  "client": ["MinecraftClientAccessor", "MinecraftClientMixin", "ScreenMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "MinecraftClientAccessor",
+    "MinecraftClientMixin",
+    "ScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "ViaBackwardsAddonMixin",
+    "ViaRewindAddonMixin"
+  ]
 }
