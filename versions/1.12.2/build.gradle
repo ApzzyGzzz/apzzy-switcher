@@ -70,7 +70,27 @@ def jvmdgStubs = tasks.register('jvmdgStubs', Copy) {
 	into layout.buildDirectory.dir('generated/jvmdg-stubs')
 }
 
+// Stare MC czyta tlumaczenia z plikow .lang, a nie .json: tworzymy je ze wspolnych plikow jezykowych
+def langSource = file('../../common/resources/assets/apzzy-switcher/lang')
+def generateLang = tasks.register('generateLang') {
+	def out = layout.buildDirectory.dir('generated/lang')
+	inputs.dir(langSource)
+	outputs.dir(out)
+	doLast {
+		def dir = out.get().dir('assets/apzzy-switcher/lang').asFile
+		dir.deleteDir()
+		dir.mkdirs()
+		langSource.listFiles({ it.name.endsWith('.json') } as FileFilter).each { json ->
+			def name = json.name.replace('.json', '') // 1.12.2 szuka plikow en_us, pl_pl
+			def lines = new groovy.json.JsonSlurper().parse(json, 'UTF-8').collect { key, text -> "$key=$text" }
+			new File(dir, "${name}.lang").setText(lines.join('\n') + '\n', 'UTF-8')
+		}
+	}
+}
+
 processResources {
+	from(generateLang)
+	exclude 'assets/apzzy-switcher/lang/*.json'
 	from(jvmdgStubs)
 	def version = project.version
 	inputs.property "version", version

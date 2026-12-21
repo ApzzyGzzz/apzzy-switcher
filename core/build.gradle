@@ -21,5 +21,8 @@ tasks.named('compileTestJava') { options.release = 17 }
 
 test {
 	useJUnitPlatform()
+	// LangFilesTest czyta pliki spoza core
+	inputs.dir('../common/resources/assets/apzzy-switcher/lang')
+	inputs.files(fileTree('../versions') { include '*/src/main/java/**/*.java' })
 	testLogging { events 'failed', 'skipped'; exceptionFormat = 'full' }
 }
