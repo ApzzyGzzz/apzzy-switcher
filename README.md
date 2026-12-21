@@ -23,14 +23,14 @@
 - **Microsoft (premium) accounts.** Uses Microsoft's official device-code login: the game shows a short code, you enter it at `microsoft.com/link`, and you're in. Your password is never typed into the game.
 - **Offline (non-premium) accounts.** Pick a nickname for offline-mode servers and LAN.
 - **Instant switching.** Click an account and you're logged in, no restart. Chat signing keys, skins and account services are swapped too.
-- Tokens refresh automatically. One account list is shared by every Minecraft version on the computer.
+- Tokens refresh automatically. The account list belongs to the game folder, so every version started from the same folder shares it. Launchers and profiles with their own folder have their own list.
 
 ### Version switcher
 - Our own **Version** button in the multiplayer menu: pick the server version before connecting.
 - **Java 1.8 → latest** and **Bedrock** (where supported), powered by the bundled [ViaFabricPlus](https://github.com/ViaVersion/ViaFabricPlus), or [ViaFabric](https://github.com/ViaVersion/ViaFabric) on older clients. Nothing extra to install.
 
 ### Your language
-The interface is in **English** and **Polish**, following the game's language setting. More translations are welcome: add a file in `common/resources/assets/apzzy-switcher/lang/`.
+The interface is in **English** and **Polish**, following the game's language setting. More translations are welcome: copy `en_us.json` in `common/resources/assets/apzzy-switcher/lang/` to your language code and translate it. That one file covers every game version.
 
 ### Plays nicely with other mods
 The Accounts and Version buttons are added after every other mod and placed in free space on the top bar. They never cover buttons from other mods, such as proxy mods.
@@ -82,6 +82,9 @@ Requirements: JDK 21 or newer (JDK 25 for 26.x). The Gradle wrapper is included.
 
 # every version, jars copied to dist/
 bash tools/build-all.sh
+
+# unit tests of the shared code and the translations
+./gradlew -p core test
 
 # in-game self-test (opens a dev client, logs in offline, saves screenshots)
 bash tools/selftest.sh 1.21.8

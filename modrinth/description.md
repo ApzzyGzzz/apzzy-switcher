@@ -9,7 +9,7 @@
 - **Offline (non-premium) accounts.** Pick a nickname to play on offline-mode servers and LAN.
 - **Instant switching.** Click an account and you're logged in, no restart needed. Chat signing keys and skins are refreshed for Microsoft accounts.
 - Tokens refresh automatically, so you stay logged in across sessions.
-- Reorder or remove accounts. One shared account list works across every Minecraft version you play.
+- Reorder or remove accounts. Every game version started from the same game folder shares one account list.
 
 ### Version switcher
 - Our own **"Version:"** button in the multiplayer menu lets you pick the server version before you connect.

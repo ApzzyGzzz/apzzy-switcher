@@ -9,12 +9,20 @@ All notable changes to Apzzy Switcher. File names use `<mod version>+mc<game ver
 - Microsoft login errors are translated too.
 
 ### Fixed
+- Microsoft login no longer fails because of a short network outage while waiting for the code.
+- Closing the login screen at the last moment no longer adds the account anyway.
+- Refreshing a token no longer moves the account to the end of the list.
+- A Microsoft outage is no longer reported as an expired session.
+- The account list can no longer be lost when the game crashes while saving. A damaged list is copied to `accounts.broken.json` instead of being overwritten.
+- Tokens from a config copied from another computer are kept instead of being erased.
+- A damaged `master.key` no longer stops tokens from being saved.
 - 1.8.9 / 1.12.2: startup crash when ViaFabric started ViaRewind before ViaBackwards (NPE in `BackwardsProtocolLogger`).
 
 ### Changed
 - Legacy Fabric builds (1.8.9, 1.12.2) extract the ViaVersion API from the ViaFabric dependency at build time, so a fresh clone builds without local-only jars.
 - Removed dead code left over from the top-bar rework.
-- CI builds every game version on GitHub Actions.
+- CI tests the shared code and builds every game version on GitHub Actions.
+- 1.8.9 and 1.12.2 get their language files from the same JSON files as every other version.
 - Added `.editorconfig`, `CONTRIBUTING.md`, `SECURITY.md` and issue templates.
 
 ## [1.0.1] - 2026-12-19
